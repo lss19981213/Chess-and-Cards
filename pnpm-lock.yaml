@@ -159,6 +159,15 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/protocol
 
+  services/games/dragontiger:
+    dependencies:
+      '@cc/game-sdk':
+        specifier: workspace:*
+        version: link:../../../packages/game-sdk
+      '@cc/protocol':
+        specifier: workspace:*
+        version: link:../../../packages/protocol
+
   services/games/goldenflower:
     dependencies:
       '@cc/game-sdk':
@@ -263,6 +272,9 @@ importers:
       '@cc/game-doudizhu':
         specifier: workspace:*
         version: link:../games/doudizhu
+      '@cc/game-dragontiger':
+        specifier: workspace:*
+        version: link:../games/dragontiger
       '@cc/game-goldenflower':
         specifier: workspace:*
         version: link:../games/goldenflower

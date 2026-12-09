@@ -32,6 +32,7 @@ const Blackjack = lazy(() => import('../games/Blackjack').then((m) => ({ default
 const BoardGame = lazy(() => import('../games/BoardGame').then((m) => ({ default: m.BoardGame })));
 const CardTable = lazy(() => import('../games/CardTable').then((m) => ({ default: m.CardTable })));
 const Dice = lazy(() => import('../games/Dice').then((m) => ({ default: m.Dice })));
+const DragonTiger = lazy(() => import('../games/DragonTiger').then((m) => ({ default: m.DragonTiger })));
 const Gomoku = lazy(() => import('../games/Gomoku').then((m) => ({ default: m.Gomoku })));
 const Niuniu = lazy(() => import('../games/Niuniu').then((m) => ({ default: m.Niuniu })));
 const ShowdownTable = lazy(() =>
@@ -135,7 +136,7 @@ export function Room({
     const entries = Array.isArray(settlement?.entries) ? settlement.entries : [];
     return entries.find((e) => e.playerId === myId)?.delta ?? 0;
   }, [settlement, myId]);
-  const isPersistentGame = persistent || ['tuizhuanzi', 'dice', 'baccarat', 'niuniu', 'blackjack', 'slots'].includes(room.gameId);
+  const isPersistentGame = persistent || ['tuizhuanzi', 'dice', 'baccarat', 'dragontiger', 'niuniu', 'blackjack', 'slots'].includes(room.gameId);
 
   const [dismissedKey, setDismissedKey] = useState('');
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -298,6 +299,17 @@ export function Room({
       case 'baccarat':
         return (
           <Baccarat
+            snapshot={snapshot?.snapshot ?? null}
+            myId={myId}
+            status={room.status}
+            balance={balance}
+            onBet={(area, amount) => dispatch('bet', { area, amount })}
+            onClear={(area) => dispatch('clear', area ? { area } : {})}
+          />
+        );
+      case 'dragontiger':
+        return (
+          <DragonTiger
             snapshot={snapshot?.snapshot ?? null}
             myId={myId}
             status={room.status}

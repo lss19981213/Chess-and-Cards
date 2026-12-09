@@ -11,6 +11,7 @@
 | `tuizhuanzi` | 推筒子 | `services/games/tuizhuanzi` | `src/index.ts` | `games/Tuizhuanzi.tsx` | `tuizhuanzi` | live-bet | `推筒子` ~1370、~5775；下注类 ~2625 |
 | `dice` | 骰宝 | `services/games/dice` | `src/index.ts` | `games/Dice.tsx` | `dice` | live-bet | `骰宝` ~5062；下注类 ~2625 |
 | `baccarat` | 百家乐 | `services/games/baccarat` | `src/index.ts` | `games/Baccarat.tsx` | `baccarat` | live-bet | `百家乐` ~4793 |
+| `dragontiger` | 龙虎斗 | `services/games/dragontiger` | `src/index.ts` | `games/DragonTiger.tsx` + `dragontiger.css` | `dragontiger` | live-bet | 独立 `dragontiger.css` |
 | `blackjack` | 21点 / 黑杰克 | `services/games/blackjack` | `src/index.ts` | `games/Blackjack.tsx` | `blackjack` | live-bet | `21 点` ~6410；theme 也有「21点与牛牛」 |
 | `niuniu` | 斗牛 / 牛牛 | `services/games/niuniu` | `src/index.ts` | `games/Niuniu.tsx` | `niuniu` | live-bet | 大号展台 ~14640；theme「牛牛专用」 |
 | `doudizhu` | 斗地主 | `services/games/doudizhu` | `src/index.ts` | **共用** `games/CardTable.tsx` | `doudizhu` | trick | 扑克大牌面 ~14464；斗地主出牌 ~14618 |

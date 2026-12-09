@@ -9,6 +9,7 @@
 | tuizhuanzi | `games/tuizhuanzi` | `Tuizhuanzi.tsx` |
 | dice | `games/dice` | `Dice.tsx` |
 | baccarat | `games/baccarat` | `Baccarat.tsx` |
+| dragontiger | `games/dragontiger` | `DragonTiger.tsx` |
 | niuniu | `games/niuniu` | `Niuniu.tsx` |
 | blackjack | `games/blackjack` | `Blackjack.tsx` |
 

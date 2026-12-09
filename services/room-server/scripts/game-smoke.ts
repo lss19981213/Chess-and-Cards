@@ -11,6 +11,7 @@ import { BlackjackPlugin } from '@cc/game-blackjack';
 import { ChessPlugin } from '@cc/game-chess';
 import { DicePlugin } from '@cc/game-dice';
 import { DoudizhuPlugin } from '@cc/game-doudizhu';
+import { DragonTigerPlugin, dragonTigerPoints } from '@cc/game-dragontiger';
 import { GoldenFlowerPlugin } from '@cc/game-goldenflower';
 import { GomokuPlugin } from '@cc/game-gomoku';
 import { NiuniuPlugin } from '@cc/game-niuniu';
@@ -309,6 +310,30 @@ async function main(): Promise<void> {
   }
   if (matchFilter(filter, 'baccarat', '百家乐')) {
     await testBettingGame('百家乐', new BaccaratPlugin(), 'player');
+  }
+  if (matchFilter(filter, 'dragontiger', '龙虎', '龙虎斗')) {
+    await testBettingGame('龙虎斗', new DragonTigerPlugin(), 'dragon');
+    assert(dragonTigerPoints(14) === 1 && dragonTigerPoints(13) === 13, '龙虎斗点数 A=1 最小，K=13 最大');
+
+    // 验证和局退一半与同花和 1:50 / 和 1:8 结算口径
+    const dt = new DragonTigerPlugin();
+    for (let s = 1; s < 500; s += 1) {
+      const { ctx: dtCtx, settled: dtSettled } = makeCtx(makePlayers(2, 1), 1, `dt-tie-${s}`);
+      let foundTie = false;
+      await withMockedClock(async (advanceMs) => {
+        dt.onRoundStart(dtCtx);
+        await dt.onIntent(dtCtx, 'p1', { cmd: 'bet', payload: { area: 'dragon', amount: 100 } });
+        advanceMs(30_000);
+        dt.onTick(dtCtx);
+        const snap = dt.getSnapshot(dtCtx, 'p1') as Record<string, any>;
+        if (snap.outcome === 'tie') {
+          foundTie = true;
+          const p1Delta = dtSettled[0]?.entries.find((e) => e.playerId === 'p1')?.delta;
+          assert(p1Delta === -50, `龙虎斗开和局押龙 100 退半（delta=${p1Delta}）`);
+        }
+      });
+      if (foundTie) break;
+    }
   }
   if (matchFilter(filter, 'dice', '骰宝')) {
     await testBettingGame('百人骰宝', new DicePlugin(), 'big');

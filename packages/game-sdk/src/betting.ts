@@ -1,7 +1,7 @@
 /**
  * 下注类玩法共用的额度约束。
  *
- * baccarat / dice / niuniu / blackjack / tuizhuanzi 五个玩法的注额上下限
+ * baccarat / dragontiger / dice / niuniu / blackjack / tuizhuanzi 六个玩法的注额上下限
  * 必须保持一致，否则同一个玩家在不同台子的体验和风控口径会漂移。
  * 这里做唯一来源，各游戏不要再各自写死数字。
  */

@@ -15,6 +15,7 @@ export const GAME_ART: Record<string, string> = {
   texas: asset('game-texas.jpg'),
   dice: asset('game-dice.jpg'),
   baccarat: asset('game-baccarat.jpg'),
+  dragontiger: asset('game-dragontiger.jpg'),
   niuniu: asset('game-niuniu.jpg'),
   blackjack: asset('game-blackjack.jpg'),
   stud: asset('game-stud.jpg'),

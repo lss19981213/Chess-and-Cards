@@ -24,6 +24,7 @@ COPY services/games/chess/package.json services/games/chess/
 COPY services/games/cs-mahjong/package.json services/games/cs-mahjong/
 COPY services/games/dice/package.json services/games/dice/
 COPY services/games/doudizhu/package.json services/games/doudizhu/
+COPY services/games/dragontiger/package.json services/games/dragontiger/
 COPY services/games/goldenflower/package.json services/games/goldenflower/
 COPY services/games/gomoku/package.json services/games/gomoku/
 COPY services/games/niuniu/package.json services/games/niuniu/

@@ -24,6 +24,7 @@ export const DEFAULT_GAME_CATEGORY_MAP: Record<string, string> = {
   tuizhuanzi: 'live',
   dice: 'live',
   baccarat: 'live',
+  dragontiger: 'live',
   niuniu: 'live',
   blackjack: 'live',
   doudizhu: 'cards',

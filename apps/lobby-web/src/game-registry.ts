@@ -17,6 +17,7 @@ export const GAME_TITLE: Record<string, string> = {
   texas: '德州扑克',
   dice: '骰宝',
   baccarat: '百家乐',
+  dragontiger: '龙虎斗',
   niuniu: '斗牛',
   blackjack: '21点',
   stud: '梭哈',
@@ -42,6 +43,7 @@ export const DEFAULT_GAME_CATEGORY_MAP: Record<string, string> = {
   tuizhuanzi: 'live',
   dice: 'live',
   baccarat: 'live',
+  dragontiger: 'live',
   niuniu: 'live',
   blackjack: 'live',
   doudizhu: 'cards',
@@ -67,6 +69,7 @@ export const PERSISTENT_GAME_IDS = new Set([
   'tuizhuanzi',
   'dice',
   'baccarat',
+  'dragontiger',
   'niuniu',
   'blackjack',
 ]);
@@ -91,6 +94,7 @@ export const GAME_DEALER_QUOTES: Record<string, string> = {
   blackjack: '“Blackjack 豪华双倍！艾莉丝亲手给主人发黑杰克～🎩”',
   dice: '“买定离手！大、小、全围豹子，听听骰盅清脆的声音吧～🎲”',
   baccarat: '“免佣庄闲博弈，长龙走势清晰，艾莉丝陪主人见证神路！💎”',
+  dragontiger: '“一牌定胜负！龙虎巅峰对决，和局退半本金，同花和 50 倍暴击等你来战！🐉”',
 };
 
 /** 卡片兜底玩法标签（当无实时桌台统计时使用，展示真实特点而不虚构在线人数） */
@@ -106,6 +110,7 @@ export const LIVE_HEAT_MAP: Record<string, string> = {
   blackjack: '🎩 实盘21点 · 双倍分牌',
   paodekuai: '⚡ 16张快节奏 · 关门翻倍',
   baccarat: '💎 经典路单 · 免佣庄闲',
+  dragontiger: '🐉 极速一牌 · 和局退半',
   dice: '🎲 逐颗开骰 · 豹子24倍',
   texas: '♠️ 多人全压 · 德州策略',
   goldenflower: '🌸 看牌闷抓 · 指定PK',
@@ -122,6 +127,7 @@ export const STAKES_MAP: Record<string, string> = {
   blackjack: '💰 单注 10 豆起 · 双倍赔率',
   dice: '💰 单注 10 豆起 · 豹子 24 倍',
   baccarat: '💰 单注 10 豆起 · 免佣庄闲',
+  dragontiger: '💰 单注 10 豆起 · 同花和50倍',
   doudizhu: '💰 底分 10 豆 · 准入 100 豆',
   paodekuai: '💰 底分 10 豆 · 准入 100 豆',
   texas: '💰 小盲 5 / 大盲 10 · 准入 200 豆',

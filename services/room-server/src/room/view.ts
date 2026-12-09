@@ -99,6 +99,14 @@ export function recentTrendFor(plugin: GamePlugin, ctx: RoomContext, persistent:
         tone: (outcome === 'player' ? 'blue' : outcome === 'banker' ? 'red' : 'green') as TrendMark['tone'],
       };
     }
+    if (gameId === 'dragontiger') {
+      const outcome = String(row.outcome ?? '');
+      return {
+        round,
+        text: outcome === 'dragon' ? '龙' : outcome === 'tiger' ? '虎' : row.suitedTie === true ? '同花和' : '和',
+        tone: (outcome === 'dragon' ? 'red' : outcome === 'tiger' ? 'blue' : 'green') as TrendMark['tone'],
+      };
+    }
     if (gameId === 'dice') {
       if (row.triple === true) return { round, text: '豹', tone: 'green' as const };
       return {

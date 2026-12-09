@@ -102,7 +102,7 @@ async function testGame(gameId: string) {
   const room = joined.room;
   process.stdout.write(`入房 #${room.roomId.slice(0, 6)} (${room.players.length}/${room.maxPlayers}人) `);
 
-  const persistent = room.persistent === true || ['tuizhuanzi', 'dice', 'baccarat'].includes(gameId);
+  const persistent = room.persistent === true || ['tuizhuanzi', 'dice', 'baccarat', 'dragontiger'].includes(gameId);
 
   if (persistent) {
     const snap = await client.waitFor(ServerMsg.Snapshot, 10000);
@@ -113,6 +113,8 @@ async function testGame(gameId: string) {
       client.send(ClientMsg.Intent, { cmd: 'bet', payload: { area: 'big', amount: 10 } });
     } else if (gameId === 'baccarat') {
       client.send(ClientMsg.Intent, { cmd: 'bet', payload: { area: 'player', amount: 10 } });
+    } else if (gameId === 'dragontiger') {
+      client.send(ClientMsg.Intent, { cmd: 'bet', payload: { area: 'dragon', amount: 10 } });
     } else if (gameId === 'tuizhuanzi') {
       client.send(ClientMsg.Intent, { cmd: 'bet', payload: { area: 'heaven', amount: 10 } });
     }
@@ -147,6 +149,7 @@ async function main() {
     'tuizhuanzi',
     'dice',
     'baccarat',
+    'dragontiger',
     'niuniu',
     'blackjack',
     'texas',
