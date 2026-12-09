@@ -510,20 +510,27 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="游戏筛选:" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <ComboBox x:Name="CmbGameFilter" Width="160" Height="30" VerticalContentAlignment="Center" SelectionChanged="CmbGameFilter_SelectionChanged">
+                                    <ComboBox x:Name="CmbGameFilter" Width="170" Height="30" VerticalContentAlignment="Center" SelectionChanged="CmbGameFilter_SelectionChanged">
                                         <ComboBoxItem Content="全部对局" IsSelected="True"/>
+                                        <ComboBoxItem Content="龙虎斗" Tag="dragontiger"/>
+                                        <ComboBoxItem Content="百家乐" Tag="baccarat"/>
+                                        <ComboBoxItem Content="推筒子" Tag="tuizhuanzi"/>
+                                        <ComboBoxItem Content="骰宝" Tag="dice"/>
+                                        <ComboBoxItem Content="斗牛" Tag="niuniu"/>
+                                        <ComboBoxItem Content="21点" Tag="blackjack"/>
                                         <ComboBoxItem Content="斗地主" Tag="doudizhu"/>
                                         <ComboBoxItem Content="跑得快" Tag="paodekuai"/>
-                                        <ComboBoxItem Content="五子棋" Tag="gomoku"/>
-                                        <ComboBoxItem Content="21点" Tag="blackjack"/>
-                                        <ComboBoxItem Content="斗牛" Tag="niuniu"/>
-                                        <ComboBoxItem Content="骰宝" Tag="dice"/>
-                                        <ComboBoxItem Content="炸金花" Tag="zhajinhua"/>
-                                        <ComboBoxItem Content="百人牛牛" Tag="bainiu"/>
                                         <ComboBoxItem Content="德州扑克" Tag="texas"/>
+                                        <ComboBoxItem Content="翻金花" Tag="goldenflower"/>
+                                        <ComboBoxItem Content="梭哈" Tag="stud"/>
+                                        <ComboBoxItem Content="长沙麻将" Tag="cs-mahjong"/>
+                                        <ComboBoxItem Content="四川血战麻将" Tag="sc-mahjong"/>
+                                        <ComboBoxItem Content="广东推倒胡" Tag="gd-mahjong"/>
+                                        <ComboBoxItem Content="大众国标麻将" Tag="guobiao-mahjong"/>
+                                        <ComboBoxItem Content="红中麻将" Tag="hz-mahjong"/>
+                                        <ComboBoxItem Content="五子棋" Tag="gomoku"/>
                                         <ComboBoxItem Content="中国象棋" Tag="xiangqi"/>
                                         <ComboBoxItem Content="国际象棋" Tag="chess"/>
-                                        <ComboBoxItem Content="推筒子" Tag="tuizhuanzi"/>
                                     </ComboBox>
 
                                     <Button Style="{StaticResource BtnSecondary}" Content="🔄 刷新列表" Click="BtnRefreshRooms_Click" Height="30" Margin="12,0,0,0" Padding="12,0"/>
@@ -1169,7 +1176,7 @@
                                             <DataGridTextColumn Header="成交时间" Binding="{Binding TimeDisplay}" Width="135"/>
                                             <DataGridTextColumn Header="玩家昵称" Binding="{Binding Nickname}" Width="95"/>
                                             <DataGridTextColumn Header="标的" Binding="{Binding StockName}" Width="85"/>
-                                            <DataGridTextColumn Header="方向" Binding="{Binding ActionText}" Width="65"/>
+                                            <DataGridTextColumn Header="方向" Binding="{Binding ActionText}" Width="92"/>
                                             <DataGridTextColumn Header="数量" Binding="{Binding Shares, StringFormat={}{0:N0}}" Width="65"/>
                                             <DataGridTextColumn Header="单价" Binding="{Binding Price, StringFormat={}{0:F2}}" Width="75"/>
                                             <DataGridTextColumn Header="成交总额" Binding="{Binding TotalAmount, StringFormat={}{0:N0} 豆}" Width="95"/>
@@ -2204,6 +2211,7 @@
                             <ComboBoxItem Content="红中麻将 (hz-mahjong)" Tag="hz-mahjong"/>
                             <ComboBoxItem Content="推筒子 (tuizhuanzi)" Tag="tuizhuanzi"/>
                             <ComboBoxItem Content="百家乐 (baccarat)" Tag="baccarat"/>
+                            <ComboBoxItem Content="龙虎斗 (dragontiger)" Tag="dragontiger"/>
                             <ComboBoxItem Content="21点 (blackjack)" Tag="blackjack"/>
                             <ComboBoxItem Content="斗牛 (niuniu)" Tag="niuniu"/>
                             <ComboBoxItem Content="骰宝 (dice)" Tag="dice"/>

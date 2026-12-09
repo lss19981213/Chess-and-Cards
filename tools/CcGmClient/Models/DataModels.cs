@@ -334,7 +334,12 @@ namespace CcGmClient.Models
             "game_bet" => "游戏下注",
             "game_bet_refund" => "撤注退还",
             "game_bet_return" => "本金返还",
+            "game_bet_release" => "退回押注本金",
             "game_settle" => "游戏结算",
+            "stock_buy" => "股市买入开多",
+            "stock_sell" => "股市卖出平多",
+            "stock_short_open" => "股市融券开空",
+            "stock_short_close" => "股市买券平空",
             "slots_bet" => "老虎机押注",
             "slots_win" => "老虎机派彩",
             "slots_spin" => "老虎机结算",
@@ -1548,13 +1553,22 @@ namespace CcGmClient.Models
         public double CreatedAt { get; set; }
 
         [JsonIgnore]
-        public string ActionText => Action == "buy" ? "🟢 买入" : "🔴 卖出";
+        public string ActionText => Action switch
+        {
+            "buy" => "🔴 买入开多",
+            "sell" => "🟢 卖出平多",
+            "short_open" => "🔵 融券开空",
+            "short_close" => "🟣 买券平空",
+            _ => string.IsNullOrWhiteSpace(Action) ? "-" : Action
+        };
 
         [JsonIgnore]
         public string TimeDisplay => DateTimeOffset.FromUnixTimeMilliseconds((long)CreatedAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 
         [JsonIgnore]
-        public string PnlDisplay => Action == "sell" ? (RealizedPnl >= 0 ? $"+{RealizedPnl:N0}" : $"{RealizedPnl:N0}") : "--";
+        public string PnlDisplay => (Action == "sell" || Action == "short_close")
+            ? (RealizedPnl >= 0 ? $"+{RealizedPnl:N0}" : $"{RealizedPnl:N0}")
+            : "--";
     }
 
     public class AdminStocksOverviewResponse
