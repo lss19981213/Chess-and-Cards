@@ -50,6 +50,8 @@ tools/CcGmClient        .NET GM 桌面端
 - **mahjong**：五变体一插件文件 + 一前端  
 - **slots**：大厅 HTTP `POST /api/slots/spin`，不完全走房间插件 UI
 
+手机竖屏是另一套前端皮，按设备分档切换，不要用窗口宽度冒充。见 [docs/手机竖屏皮肤方案.md](docs/手机竖屏皮肤方案.md)。
+
 ## 前端 gameId 字典（已收敛）
 
 展示名 / 默认分类 / 热度文案 / 底分文案 / 常驻集合：
@@ -79,6 +81,7 @@ tools/CcGmClient        .NET GM 桌面端
 | --- | --- |
 | [docs/GAME_MAP.md](docs/GAME_MAP.md) | gameId 全表 |
 | [docs/GAME_FAMILIES.md](docs/GAME_FAMILIES.md) | 家族与共用 UI |
+| [docs/手机竖屏皮肤方案.md](docs/手机竖屏皮肤方案.md) | 手机竖屏皮（方案，未落地）；任务在 `tasks/todo.md` |
 | [docs/运维手册-发布与热更新.md](docs/运维手册-发布与热更新.md) | 发布 / 热更 |
 | [docs/优化方案书-单游戏热更新.md](docs/优化方案书-单游戏热更新.md) | 热更设计 |
 | [docs/1panel-deploy.md](docs/1panel-deploy.md) | 首次部署 |

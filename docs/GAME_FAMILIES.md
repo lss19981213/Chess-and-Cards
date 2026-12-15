@@ -52,3 +52,9 @@
 ## slots
 
 大厅顶栏入口；摇奖服务端权威偏 API `slots-engine`；另有 `@cc/game-slots` 插件。改赔率/配置先看 API 与 GM「老虎机经营」。
+
+## 手机竖屏
+
+横屏家族表仍然有效。手机竖屏是覆盖层，不新开游戏组件：百人六款各自组件、trick 仍走 `CardTable`、showdown 仍走 `ShowdownTable`、德州与五子棋仍走 `TableStage`、象棋仍走 `BoardGame`、麻将五变体仍走 `CsMahjong`。
+
+分档与各家族竖屏分区见 [手机竖屏皮肤方案.md](手机竖屏皮肤方案.md)。电脑缩窗保持本文件描述的横屏布局。

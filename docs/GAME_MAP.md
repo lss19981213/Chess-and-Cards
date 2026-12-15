@@ -53,3 +53,20 @@
 | 其余 `@cc/game-<短名>` | 通常 1:1 |
 
 热更麻将任一族：`bash infra/1panel-game-update.sh @cc/game-cs-mahjong`（同包连带）。
+
+## 竖屏皮肤
+
+方案：[docs/手机竖屏皮肤方案.md](手机竖屏皮肤方案.md)。尚未落地，不要在 `styles.css` 里用 `max-width` 当成手机竖屏。
+
+落地后的样式文件（现在还没有这些文件）：
+
+| 范围 | 计划路径 |
+| --- | --- |
+| 分档 | `apps/lobby-web/src/device-skin.ts` |
+| 大厅 / 房间壳 | `portrait-shell.css` |
+| 子页面 / 选台 | `portrait-views.css` |
+| 百人六款 | `portrait-live.css` |
+| 斗地主、跑得快、翻金花、梭哈、德州 | `portrait-cards.css` |
+| 棋类、麻将、老虎机 | `portrait-board.css` |
+
+路径相对 `apps/lobby-web/src/`。选择器挂在 `html[data-skin="portrait"]` 上。
