@@ -202,14 +202,14 @@ export function CardTable({
     setSelected((prev) => prev.filter((id) => hand.some((card) => card.id === id)));
   }, [hand]);
 
-  // 手牌区宽度与实际单卡宽度自适应测量：大牌面也能完整铺开不溢出
+  // 手牌区宽度与实际单卡宽度自适应测量：桌面大牌面与手机窄屏小牌面均完整铺开不倒扣
   useEffect(() => {
     const el = rackRef.current;
     if (!el) return;
     const update = () => {
       setRackWidth(el.clientWidth);
       const firstCard = el.querySelector<HTMLElement>('.hand__card');
-      if (firstCard && firstCard.offsetWidth >= 56) {
+      if (firstCard && firstCard.offsetWidth >= 32) {
         setCardWidth(firstCard.offsetWidth);
       }
     };
@@ -255,7 +255,8 @@ export function CardTable({
     if (count <= 1) return cardWidth;
     const available = Math.max(280, rackWidth) - 16;
     const raw = (available - cardWidth) / (count - 1);
-    return Math.max(MIN_STEP, Math.min(cardWidth * 0.85, raw));
+    const adaptiveMin = rackWidth > 0 && rackWidth <= 460 ? Math.max(18, Math.round(cardWidth * 0.38)) : MIN_STEP;
+    return Math.max(adaptiveMin, Math.min(cardWidth * 0.85, raw));
   }, [hand.length, rackWidth, cardWidth]);
   const cardOverlap = Math.max(0, cardWidth - cardStep);
 

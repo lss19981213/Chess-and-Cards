@@ -53,40 +53,6 @@ export type AppView =
   | 'mail'
   | 'auth';
 
-function PortraitPrompt() {
-  const [dismissed, setDismissed] = useState(false);
-  const [isPortrait, setIsPortrait] = useState(false);
-
-  useEffect(() => {
-    const check = () => {
-      const portrait = window.innerHeight > window.innerWidth && window.innerWidth < 900;
-      setIsPortrait(portrait);
-    };
-    check();
-    window.addEventListener('resize', check);
-    window.addEventListener('orientationchange', check);
-    return () => {
-      window.removeEventListener('resize', check);
-      window.removeEventListener('orientationchange', check);
-    };
-  }, []);
-
-  if (!isPortrait || dismissed) return null;
-
-  return (
-    <div className="portrait-notice-bar" role="alert">
-      <div className="rotate-phone-icon">📱↻</div>
-      <div className="portrait-notice-text">
-        <strong>建议横屏游玩</strong>
-        <small>旋转横置设备体验最佳黄金画幅视效</small>
-      </div>
-      <button type="button" className="portrait-notice-close" onClick={() => setDismissed(true)}>
-        知道了
-      </button>
-    </div>
-  );
-}
-
 export default function App() {
   const [booting, setBooting] = useState(true);
   const [bootError, setBootError] = useState<string | null>(null);
@@ -873,6 +839,7 @@ export default function App() {
         onNotices={() => setView('notices')}
         onMail={() => (user ? setView('mail') : requireLogin('register', '请先登录或创建账号再查看信箱！'))}
         onRules={() => setView('rules')}
+        onLogout={user ? handleLogout : undefined}
         onBalanceChange={handleBalanceChange}
         onUserUpdate={(patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev))}
       />
@@ -882,7 +849,6 @@ export default function App() {
   return (
     <div className="landscape-app-root">
       <GlobalAnnouncementBanner onOpenNotices={() => setView('notices')} />
-      <PortraitPrompt />
       <MaintenanceOverlay
         state={maintenance}
         inRoom={view === 'room' && Boolean(room)}

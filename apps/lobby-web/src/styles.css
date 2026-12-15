@@ -134,6 +134,8 @@ input:focus {
  * ~14888 居中结算弹窗
  * ~16210 改命股市交易系统 (StockMarketModal)
  * theme.css 含奢华大厅/荷官/部分牌桌覆盖，两边都要搜
+ * 手机竖屏皮不写在本文件：portrait-shell / portrait-views / portrait-live / portrait-cards / portrait-board
+ * 只在 html[data-skin="portrait"] 下生效，见 docs/手机竖屏皮肤方案.md
  * ============================================================
  */
 
@@ -3367,12 +3369,6 @@ button.secondary:hover:not(:disabled) {
     height: 28px;
   }
 
-  .bet-controls__custom input {
-    width: 84px;
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-
   .bet-controls__hint {
     display: none;
   }
@@ -3544,14 +3540,6 @@ button.secondary:hover:not(:disabled) {
 
   .bet-controls__chips {
     gap: 6px;
-  }
-
-  .bet-controls__custom {
-    gap: 6px;
-  }
-
-  .bet-controls__custom input {
-    width: 74px;
   }
 
   .dice-stage__tray {
@@ -4741,23 +4729,6 @@ button.secondary:hover:not(:disabled) {
 .chip-btn.is-active {
   border-color: rgba(240, 180, 41, 0.55);
   background: rgba(240, 180, 41, 0.1);
-  color: var(--gold);
-}
-
-.bet-controls__custom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.bet-controls__custom input {
-  width: 108px;
-  padding: 8px 10px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
   color: var(--gold);
 }
 
@@ -5951,8 +5922,6 @@ button.secondary:hover:not(:disabled) {
   .lobby-game .door__points { font-size: 9.5px; }
   .lobby-game .bet-controls { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .lobby-game .bet-controls__chips { gap: 6px; }
-  .lobby-game .bet-controls__custom { gap: 6px; }
-  .lobby-game .bet-controls__custom input { width: 74px; }
   .lobby-game .dice-stage__tray { padding: 5px 10px; }
   .lobby-game .die { width: 38px; height: 38px; }
   .lobby-game .die__pip { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }

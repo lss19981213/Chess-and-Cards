@@ -24,6 +24,7 @@ import { RulesModal } from './RulesModal';
 import { SettleBubble, type ResultRow } from './SettleBubble';
 import { SettlementFx } from './SettlementFx';
 import { DealerTipWidget } from './DealerTipWidget';
+import { usePortraitSkin } from '../use-portrait-skin';
 import { lazy, Suspense } from 'react';
 
 // 各玩法界面按需加载：首屏只解析大厅，进房后再拉对应模块
@@ -169,6 +170,11 @@ export function Room({
     const t = window.setInterval(update, 300);
     return () => window.clearInterval(t);
   }, [room.turnDeadlineAt, room.status, isPersistentGame]);
+
+  const portrait = usePortraitSkin();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [soundRefresh, setSoundRefresh] = useState(0);
+  void soundRefresh;
 
   // 聊天未读提醒
   useEffect(() => {
@@ -517,6 +523,40 @@ export function Room({
             </div>
           )}
 
+          {portrait && (
+            <div className="room-mobile-actions">
+              {onSendChat && (
+                <button
+                  type="button"
+                  className={`room-mobile-icon-btn ${chatOpen ? 'is-active' : ''}`}
+                  onClick={() => {
+                    audio.play('click');
+                    setMobileMenuOpen(false);
+                    setEmoteOpen(false);
+                    setChatOpen((v) => !v);
+                    setUnreadChat(0);
+                  }}
+                  aria-label="打开牌桌聊天"
+                >
+                  <span>💬</span>
+                  {unreadChat > 0 && (
+                    <span className="room-mobile-badge">{unreadChat > 99 ? '99+' : unreadChat}</span>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                className={`room-mobile-icon-btn room-mobile-menu-btn ${mobileMenuOpen ? 'is-active' : ''}`}
+                onClick={() => {
+                  audio.play('click');
+                  setMobileMenuOpen((v) => !v);
+                }}
+                aria-label="牌桌功能菜单"
+              >
+                <span>☰</span>
+              </button>
+            </div>
+          )}
           <div className="room-wallet-badge">
             <Chip size={18} />
             <strong>{balance.toLocaleString()}</strong>
@@ -816,6 +856,182 @@ export function Room({
                   立即恢复手动出牌
                 </button>
               )}
+            </div>
+          )}
+
+          {/* 移动端竖屏牌桌功能底部抽屉 */}
+          {portrait && mobileMenuOpen && (
+            <div
+              className="h5-room-menu-backdrop"
+              role="presentation"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <div
+                className="h5-room-menu-sheet"
+                role="dialog"
+                aria-label="牌桌功能菜单"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="h5-room-menu-sheet__head">
+                  <div>
+                    <strong>{gameTitleOf(room.gameId)}</strong>
+                    <span>
+                      第 {room.round} 局 · {room.players.length}/{room.maxPlayers} 人
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="h5-room-menu-sheet__close"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="关闭菜单"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="h5-room-menu-grid">
+                  <button
+                    type="button"
+                    className="h5-room-menu-item"
+                    onClick={() => {
+                      audio.play('click');
+                      setMobileMenuOpen(false);
+                      setPlayersDrawerOpen(true);
+                    }}
+                  >
+                    <span className="h5-room-menu-item__icon">👥</span>
+                    <span>牌友座位 ({room.players.length}/{room.maxPlayers})</span>
+                  </button>
+
+                  {onSendChat && (
+                    <button
+                      type="button"
+                      className="h5-room-menu-item"
+                      onClick={() => {
+                        audio.play('click');
+                        setMobileMenuOpen(false);
+                        setEmoteOpen(false);
+                        setChatOpen(true);
+                        setUnreadChat(0);
+                      }}
+                    >
+                      <span className="h5-room-menu-item__icon">💬</span>
+                      <span>牌桌聊天{unreadChat > 0 ? ` (${unreadChat})` : ''}</span>
+                    </button>
+                  )}
+
+                  {room.status === 'playing' && (
+                    <button
+                      type="button"
+                      className="h5-room-menu-item"
+                      onClick={() => {
+                        audio.play('click');
+                        setMobileMenuOpen(false);
+                        setChatOpen(false);
+                        setEmoteOpen((v) => !v);
+                      }}
+                    >
+                      <span className="h5-room-menu-item__icon">😊</span>
+                      <span>快捷表情</span>
+                    </button>
+                  )}
+
+                  {!isPersistentGame && !isSpectator && room.status === 'playing' && onToggleHost && (
+                    <button
+                      type="button"
+                      className="h5-room-menu-item"
+                      onClick={() => {
+                        audio.play('click');
+                        setMobileMenuOpen(false);
+                        onToggleHost();
+                      }}
+                    >
+                      <span className="h5-room-menu-item__icon">🤖</span>
+                      <span>托管切换</span>
+                    </button>
+                  )}
+
+                  {!isSpectator && room.maxPlayers > 2 && room.players.length < room.maxPlayers && onAddBot && (
+                    <button
+                      type="button"
+                      className="h5-room-menu-item"
+                      onClick={() => {
+                        audio.play('click');
+                        setMobileMenuOpen(false);
+                        onAddBot();
+                      }}
+                    >
+                      <span className="h5-room-menu-item__icon">➕</span>
+                      <span>加入机器人</span>
+                    </button>
+                  )}
+
+                  {room.botHosted && !isSpectator && onStandUp && (
+                    <button
+                      type="button"
+                      className="h5-room-menu-item"
+                      onClick={() => {
+                        audio.play('click');
+                        setMobileMenuOpen(false);
+                        onStandUp();
+                      }}
+                    >
+                      <span className="h5-room-menu-item__icon">👁️</span>
+                      <span>离座观战</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="h5-room-menu-item"
+                    onClick={() => {
+                      audio.play('click');
+                      setMobileMenuOpen(false);
+                      setInviteOpen(true);
+                    }}
+                  >
+                    <span className="h5-room-menu-item__icon">🔗</span>
+                    <span>邀请好友</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="h5-room-menu-item"
+                    onClick={() => {
+                      audio.play('click');
+                      setMobileMenuOpen(false);
+                      setRulesOpen(true);
+                    }}
+                  >
+                    <span className="h5-room-menu-item__icon">❓</span>
+                    <span>玩法规则</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`h5-room-menu-item ${audio.sfxOn ? 'is-on' : ''}`}
+                    onClick={() => {
+                      audio.toggleSfx();
+                      setSoundRefresh((n) => n + 1);
+                    }}
+                  >
+                    <span className="h5-room-menu-item__icon">{audio.sfxOn ? '🔊' : '🔇'}</span>
+                    <span>音效：{audio.sfxOn ? '开启' : '关闭'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`h5-room-menu-item ${audio.musicOn ? 'is-on' : ''}`}
+                    onClick={() => {
+                      audio.toggleMusic();
+                      setSoundRefresh((n) => n + 1);
+                    }}
+                  >
+                    <span className="h5-room-menu-item__icon">🎵</span>
+                    <span>音乐：{audio.musicOn ? '开启' : '关闭'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 

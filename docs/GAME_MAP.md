@@ -56,11 +56,11 @@
 
 ## 竖屏皮肤
 
-方案：[docs/手机竖屏皮肤方案.md](手机竖屏皮肤方案.md)。尚未落地，不要在 `styles.css` 里用 `max-width` 当成手机竖屏。
+方案：[docs/手机竖屏皮肤方案.md](手机竖屏皮肤方案.md)。样式已接入，选择器挂在 `html[data-skin="portrait"]`。不要在 `styles.css` 里用 `max-width` 当成手机竖屏。
 
-落地后的样式文件（现在还没有这些文件）：
+样式文件：
 
-| 范围 | 计划路径 |
+| 范围 | 路径 |
 | --- | --- |
 | 分档 | `apps/lobby-web/src/device-skin.ts` |
 | 大厅 / 房间壳 | `portrait-shell.css` |

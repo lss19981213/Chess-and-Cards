@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { TableEffects, type EffectTrigger } from '../components/TableEffects';
 import { cnPointText, speakDealerQuote, speakDealerSequence, stopDealerSpeech } from '../speech';
 import { cardArt, cardLabel, isRedCard, type CardView } from './cards';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 import './dragontiger.css';
 
 interface SideView {
@@ -49,8 +51,6 @@ interface Props {
   onClear: (area?: string) => void;
 }
 
-const PRESET = BET_PRESET_CHIPS;
-
 const PRIMARY_ZONES: Array<{ key: string; label: string; odds: string; sub: string; cls: string }> = [
   { key: 'dragon', label: '🐉 龙', odds: '1 : 1', sub: '和局退50%', cls: 'dt-zone--dragon' },
   { key: 'tie', label: '☯️ 和', odds: '1 : 8', sub: '龙虎同点', cls: 'dt-zone--tie' },
@@ -70,8 +70,6 @@ const BET_CALL_QUOTES = [
   '买定离手喔，龙虎相争押哪一边？',
   '押龙押虎和局退半，同花和一赔五十喔！',
 ];
-
-const SUIT_ICON: Record<string, string> = { S: '♠', H: '♥', D: '♦', C: '♣' };
 
 function dtPointName(pts: number | null): string {
   if (pts === null) return '—';
@@ -134,6 +132,47 @@ function FighterCard({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 龙虎路单：龙红、虎蓝、和绿。和局叠在上一颗上，不把龙虎的长龙打断。
+ *
+ * @param history 从旧到新。
+ * @param round 当前局号。
+ * @param phase 房间阶段。
+ */
+function DragonTigerTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: HistoryRow[];
+  round: number;
+  phase: DragonTigerSnapshot['phase'];
+}) {
+  const beads: TrendBead[] = history.map((item) => ({
+    tone: item.outcome === 'dragon' ? 'red' : item.outcome === 'tiger' ? 'blue' : 'green',
+    text: item.outcome === 'dragon' ? '龙' : item.outcome === 'tiger' ? '虎' : '和',
+    title: `第${item.round}局 龙${item.dragonPoints} 虎${item.tigerPoints}`,
+  }));
+  const stats: TrendStat[] = [
+    { label: '龙', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '和', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+    { label: '虎', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+  ];
+  return (
+    <TrendBoard
+      title="龙虎斗"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      greenAsTie
+      status={trendStatus(phase)}
+    />
   );
 }
 
@@ -397,9 +436,6 @@ export function DragonTiger({ snapshot, myId, status, balance, onBet, onClear }:
     }
   };
 
-  // 构建 24 格珠盘路（3行×8列或最近24局）
-  const beads = data.history.slice(-24);
-
   return (
     <div className="lobby-game lobby-game--poker-pro dt-root">
       <TableEffects trigger={fxTrigger} onComplete={() => setFxTrigger(null)} />
@@ -614,63 +650,18 @@ export function DragonTiger({ snapshot, myId, status, balance, onBet, onClear }:
         </div>
 
         {/* 筹码选档 + 复投 + 清空 */}
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-
-          {canBet && lastBetSnapshot && (
-            <button
-              type="button"
-              className="dt-repeat-btn"
-              onClick={handleRepeatLastBet}
-              title="按上一局投注组合快速复投"
-            >
-              🔄 复投上局
-            </button>
-          )}
-
-          {canBet && betting > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-
-          <div className="bet-controls__custom">
-            <span>自定义</span>
-            <input
-              type="number"
-              min={data.limits.min}
-              step={10}
-              value={amount}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setAmount(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-              }}
-            />
-            <span className="bet-controls__hint">底注 {data.limits.min} · A最小 K最大 · 和局龙虎退半</span>
-          </div>
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits.min}
+          balance={balance}
+          canBet={canBet}
+          totalBet={betting}
+          onClearAll={() => onClear()}
+          canRepeatLast={Boolean(lastBetSnapshot)}
+          onRepeatLast={handleRepeatLastBet}
+          hintText={`底注 ${data.limits.min} · A最小 K最大 · 和局龙虎退半`}
+        />
 
         {outcomeRevealed && data.results.length > 0 && (
           <div className="lobby-results">
@@ -691,60 +682,7 @@ export function DragonTiger({ snapshot, myId, status, balance, onBet, onClear }:
 
       {/* 右侧专业珠盘路 + 明细走势栏 */}
       <aside className="history">
-        <div className="history__title">珠盘路单 · 走势</div>
-        <div className="dt-bead-plate" aria-label="龙虎珠盘路">
-          {Array.from({ length: 24 }, (_, idx) => {
-            const row = beads[idx];
-            if (!row) return <span key={idx} className="dt-bead is-empty" />;
-            const cls =
-              row.outcome === 'dragon'
-                ? 'is-dragon'
-                : row.outcome === 'tiger'
-                  ? 'is-tiger'
-                  : row.suitedTie
-                    ? 'is-tie is-suited'
-                    : 'is-tie';
-            return (
-              <span
-                key={row.round}
-                className={`dt-bead ${cls}`}
-                title={`第${row.round}局 龙${dtCompactRank(row.dragonPoints)} vs 虎${dtCompactRank(row.tigerPoints)}`}
-              >
-                {row.outcome === 'dragon' ? '龙' : row.outcome === 'tiger' ? '虎' : '和'}
-              </span>
-            );
-          })}
-        </div>
-
-        <div className="history__legend history__legend--dice">
-          <span>局</span>
-          <span>龙</span>
-          <span>虎</span>
-          <span>果</span>
-        </div>
-        <div className="history__list">
-          {data.history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...data.history].reverse().map((item) => (
-            <div key={item.round} className="history__row history__row--dice">
-              <span className="history__no">{item.round}</span>
-              <span className="history__banker">
-                {SUIT_ICON[item.dragonSuit] ?? ''}
-                {dtCompactRank(item.dragonPoints)}
-              </span>
-              <span>
-                {SUIT_ICON[item.tigerSuit] ?? ''}
-                {dtCompactRank(item.tigerPoints)}
-              </span>
-              <span
-                className={
-                  item.outcome === 'tiger' ? 'is-small' : item.outcome === 'dragon' ? 'is-big' : 'is-triple'
-                }
-              >
-                {item.outcome === 'dragon' ? '龙' : item.outcome === 'tiger' ? '虎' : item.suitedTie ? '同花' : '和'}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DragonTigerTrend history={data.history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

@@ -20,6 +20,8 @@ import {
   LIVE_HEAT_MAP,
   STAKES_MAP,
 } from '../game-registry';
+import { usePortraitSkin } from '../use-portrait-skin';
+import { LobbyMobile } from './LobbyMobile';
 import { AvatarFrameModal } from './AvatarFrameModal';
 import { AvatarWithFrame } from './AvatarWithFrame';
 import { Chip } from './Chip';
@@ -54,6 +56,7 @@ interface Props {
   onNotices: () => void;
   onMail?: () => void;
   onRules: () => void;
+  onLogout?: () => void;
   onBalanceChange?: (newBalance: number) => void;
   onUserUpdate?: (patch: Partial<User>) => void;
 }
@@ -80,6 +83,7 @@ export function Lobby({
   onNotices,
   onMail,
   onRules,
+  onLogout,
   onBalanceChange,
   onUserUpdate,
 }: Props) {
@@ -206,18 +210,22 @@ export function Lobby({
 
   // 九宫格分页状态：固定 3x3 (9 款游戏/页)
   const [gridPage, setGridPage] = useState(0);
+  /** 竖屏荷官只留头像，点开后再展开台词和打赏。横屏不读这个状态。 */
+  const [dealerSheetOpen, setDealerSheetOpen] = useState(false);
   const NINE_GRID_SIZE = 9;
 
   useEffect(() => {
     setGridPage(0);
   }, [activeTab]);
 
+  const portrait = usePortraitSkin();
   const totalGridPages = Math.ceil(filteredGames.length / NINE_GRID_SIZE) || 1;
   const currentGridPage = Math.min(gridPage, totalGridPages - 1);
-  const pageGames = filteredGames.slice(
-    currentGridPage * NINE_GRID_SIZE,
-    (currentGridPage + 1) * NINE_GRID_SIZE,
-  );
+  // 竖屏一次列出当前分类的全部游戏，上下滑动即可。九宫格翻页在窄屏上会把卡片裁掉。
+  const pageGames = portrait
+    ? filteredGames
+    : filteredGames.slice(currentGridPage * NINE_GRID_SIZE, (currentGridPage + 1) * NINE_GRID_SIZE);
+  const showPager = !portrait && totalGridPages > 1;
 
   const handlePrevGridPage = () => {
     audio.play('click');
@@ -230,6 +238,8 @@ export function Lobby({
   };
 
   const handleGridWheel = (e: React.WheelEvent) => {
+    // 竖屏九宫格改为纵向滚动，滚轮不再翻页，否则会和滚动抢手势。
+    if (document.documentElement.dataset.skin === 'portrait') return;
     if (totalGridPages <= 1) return;
     if (e.deltaY > 25 || e.deltaX > 25) {
       setGridPage((p) => Math.min(totalGridPages - 1, p + 1));
@@ -240,6 +250,9 @@ export function Lobby({
 
   const handleDealerInteract = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (document.documentElement.dataset.skin === 'portrait') {
+      setDealerSheetOpen((open) => !open);
+    }
     audio.play('worship');
     setDealerHeart(true);
     window.setTimeout(() => setDealerHeart(false), 800);
@@ -278,6 +291,39 @@ export function Lobby({
     () => computeLevelInfo(user?.level, user?.xp, user?.rewardedLevel),
     [user?.level, user?.xp, user?.rewardedLevel],
   );
+
+  if (portrait) {
+    return (
+      <LobbyMobile
+        user={user}
+        games={filteredGames}
+        categories={categories}
+        activeTab={activeTab}
+        onTab={(key) => {
+          audio.play('click');
+          setActiveTab(key);
+        }}
+        onEnter={onEnter}
+        onQuickPlay={onQuickPlay}
+        onLogin={onLogin}
+        onRegister={onRegister}
+        onTasks={onTasks}
+        onFriends={onFriends}
+        onLeaderboard={onLeaderboard}
+        onProfile={onProfile}
+        onNotices={onNotices}
+        onMail={onMail}
+        onRules={onRules}
+        onLogout={onLogout}
+        onBalanceChange={onBalanceChange}
+        onUserUpdate={onUserUpdate}
+        mailAlert={mailAlertCount}
+        friendAlert={pendingFriendRequests}
+        ticketUnread={ticketUnreadCount}
+        liveSummary={liveSummary}
+      />
+    );
+  }
 
   return (
     <div className="lobby lobby--luxury lobby--commercial-grade" style={{ ['--lobby-bg' as string]: `url(${HERO_BG})` }}>
@@ -585,7 +631,7 @@ export function Lobby({
         {/* 中间游戏展示九宫格 (3x3 矩阵，支持平滑翻页与分页指示器) */}
         <section className="commercial-games-carousel-wrapper commercial-nine-grid-wrapper" onWheel={handleGridWheel}>
           {/* 左翻页箭头 */}
-          {totalGridPages > 1 && currentGridPage > 0 && (
+          {showPager && currentGridPage > 0 && (
             <button
               type="button"
               className="carousel-arrow-btn carousel-arrow-btn--left"
@@ -597,7 +643,7 @@ export function Lobby({
           )}
 
           {/* 右翻页箭头 */}
-          {totalGridPages > 1 && currentGridPage < totalGridPages - 1 && (
+          {showPager && currentGridPage < totalGridPages - 1 && (
             <button
               type="button"
               className="carousel-arrow-btn carousel-arrow-btn--right"
@@ -656,7 +702,7 @@ export function Lobby({
                           draggable={false}
                           loading={index < 3 ? 'eager' : 'lazy'}
                           decoding="async"
-                          fetchPriority={index < 2 ? 'high' : 'auto'}
+                          {...({ fetchpriority: index < 2 ? 'high' : 'auto' } as Record<string, string>)}
                           width={480}
                           height={480}
                         />
@@ -738,7 +784,7 @@ export function Lobby({
             </div>
 
             {/* 九宫格多页分页指示器 */}
-            {totalGridPages > 1 && (
+            {showPager && (
               <div className="nine-grid-pagination-bar">
                 <button
                   type="button"
@@ -779,7 +825,7 @@ export function Lobby({
         </section>
 
         {/* 右侧：首席动漫美女荷官艾莉丝陪玩展台 */}
-        <aside className="commercial-dealer-companion-stand">
+        <aside className={`commercial-dealer-companion-stand${dealerSheetOpen ? ' is-sheet-open' : ''}`}>
           {/* 对话气泡 (支持鼠标悬停卡片动态联动) */}
           <div
             className={`companion-speech-bubble ${hoveredGame ? 'is-hover-active' : ''}`}

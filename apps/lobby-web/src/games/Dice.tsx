@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { cnPointText, speakDealerSequence, stopDealerSpeech } from '../speech';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 
 interface DiceSnapshot {
   phase: 'bet' | 'reveal' | 'idle';
@@ -32,7 +34,6 @@ interface Props {
   onClear: (area?: string) => void;
 }
 
-const PRESET = BET_PRESET_CHIPS;
 const SUM_KEYS = ['4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17'];
 
 function PhysicalDie({ value, rolling, focused }: { value: number; rolling?: boolean; focused?: boolean }) {
@@ -97,6 +98,46 @@ function PhysicalDie({ value, rolling, focused }: { value: number; rolling?: boo
         </svg>
       )}
     </div>
+  );
+}
+
+/**
+ * 骰宝路单：大红、小蓝、豹子绿。豹子单独占一格，方便和大小分开看。
+ *
+ * @param history 从旧到新。
+ * @param round 当前局号。
+ * @param phase 房间阶段。
+ */
+function DiceTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: DiceSnapshot['history'];
+  round: number;
+  phase: DiceSnapshot['phase'];
+}) {
+  const beads: TrendBead[] = history.map((item) => {
+    if (item.triple) return { tone: 'green', text: '豹', title: `第${item.round}局 豹子 ${item.sum}` };
+    if (item.big) return { tone: 'red', text: '大', title: `第${item.round}局 大 ${item.sum}` };
+    return { tone: 'blue', text: '小', title: `第${item.round}局 小 ${item.sum}` };
+  });
+  const stats: TrendStat[] = [
+    { label: '大', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '小', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+    { label: '豹', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+  ];
+  return (
+    <TrendBoard
+      title="骰宝"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      status={trendStatus(phase)}
+    />
   );
 }
 
@@ -424,52 +465,15 @@ export function Dice({ snapshot, myId, status, balance, onBet, onClear }: Props)
           })}
         </div>
 
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-          {canBet && betting > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-          <div className="bet-controls__custom">
-            <span>自定义</span>
-            <input
-              type="number"
-              min={data.limits.min}
-              step={10}
-              value={amount}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setAmount(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-              }}
-            />
-            <span className="bet-controls__hint">
-              底注 {data.limits.min} · 无上限自由下注
-            </span>
-          </div>
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits.min}
+          balance={balance}
+          canBet={canBet}
+          totalBet={betting}
+          onClearAll={() => onClear()}
+        />
 
         {sumRevealed && data.results.length > 0 && (
           <div className="lobby-results">
@@ -489,26 +493,7 @@ export function Dice({ snapshot, myId, status, balance, onBet, onClear }: Props)
       </div>
 
       <aside className="history">
-        <div className="history__title">走势</div>
-        <div className="history__legend history__legend--dice">
-          <span>局</span>
-          <span>骰</span>
-          <span>和</span>
-          <span>果</span>
-        </div>
-        <div className="history__list">
-          {data.history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...data.history].reverse().map((item) => (
-            <div key={item.round} className="history__row history__row--dice">
-              <span className="history__no">{item.round}</span>
-              <span className="history__dice">{item.dice.join(' ')}</span>
-              <span className="history__banker">{item.sum}</span>
-              <span className={item.triple ? 'is-triple' : item.big ? 'is-big' : 'is-small'}>
-                {item.triple ? '豹' : item.big ? '大' : '小'}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DiceTrend history={data.history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

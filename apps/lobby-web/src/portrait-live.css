@@ -1,0 +1,654 @@
+/**
+ * 百人场 & 21点 手机竖屏皮肤样式：
+ * 龙虎斗 / 百家乐 / 骰宝 / 推筒子 / 百人牛牛 / 21点，统一在这里重排。
+ * 目标：路单可点击展开详情且底行不裁剪、下注卡信息完整不挤压、筹码单轨横滑不占桌面高度。
+ */
+
+/* ---------- 1. 主骨架与状态栏 ---------- */
+html[data-skin='portrait'] .lobby-game {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .lobby-game__main {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 房间内上方已有一条细荷官伴游条，屏蔽百人台内置重复荷官栏把空间还给牌桌 */
+html[data-skin='portrait'] .lobby-game .table-dealer-host {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .lobby-game__bar {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px 8px !important;
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .lobby-game__round,
+html[data-skin='portrait'] .lobby-game__phase,
+html[data-skin='portrait'] .lobby-game__mine,
+html[data-skin='portrait'] .streak-badge {
+  font-size: 11px !important;
+  padding: 2px 7px !important;
+}
+
+html[data-skin='portrait'] .phase-progress {
+  width: 100% !important;
+  flex: 1 0 100% !important;
+  height: 3px !important;
+}
+
+/* ---------- 2. 路单缩成可点展开细条（完整保留 6 行珠子不截断） ---------- */
+html[data-skin='portrait'] .lobby-game .history,
+html[data-skin='portrait'] .history {
+  order: -1 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 4px 8px 2px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .lobby-game .history > *:not(.trend-board) {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .trend-board {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+  padding: 4px 6px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .trend-board__head {
+  flex: 0 0 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 4px !important;
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .trend-board__expand-hint {
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+}
+
+html[data-skin='portrait'] .trend-board__body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .trend-board__status {
+  font-size: 11px !important;
+  padding: 2px 4px !important;
+}
+
+html[data-skin='portrait'] .trend-board__scroller {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+html[data-skin='portrait'] .trend-board__grid {
+  grid-template-rows: repeat(6, 9.5px) !important;
+  grid-auto-columns: 9.5px !important;
+  gap: 1px !important;
+}
+
+html[data-skin='portrait'] .trend-board__cell {
+  width: 9.5px !important;
+  height: 9.5px !important;
+}
+
+html[data-skin='portrait'] .trend-bead {
+  width: 9.5px !important;
+  height: 9.5px !important;
+  font-size: 7px !important;
+  line-height: 9.5px !important;
+}
+
+/* ---------- 3. 扑克/麻将开牌舞台精炼比例 ---------- */
+html[data-skin='portrait'] .poker-stage-card,
+html[data-skin='portrait'] .bac-hand .pcard,
+html[data-skin='portrait'] .tui-cards .pcard {
+  width: 44px !important;
+  height: 62px !important;
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .lobby-results {
+  margin-top: 4px !important;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+}
+
+/* ---------- 4. 取消单个下注小按钮：移动端加大易点 ---------- */
+html[data-skin='portrait'] .bet-cancel {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ---------- 5. 龙虎斗 ---------- */
+html[data-skin='portrait'] .dt-trend-banner {
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  gap: 6px !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .dt-dragon-streak-pill {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .dt-arena {
+  min-height: 98px !important;
+  padding: 8px 10px !important;
+  gap: 8px !important;
+  border-radius: 14px !important;
+}
+
+html[data-skin='portrait'] .dt-fighter {
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .dt-card-perspective,
+html[data-skin='portrait'] .dt-card-3d {
+  width: 50px !important;
+  height: 70px !important;
+}
+
+html[data-skin='portrait'] .dt-vs-medallion {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .dt-zones-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .dt-zones-primary {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .dt-zones-side {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+
+html[data-skin='portrait'] .dt-zone {
+  height: auto !important;
+  min-height: 68px !important;
+  padding: 8px 6px !important;
+  gap: 2px !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+html[data-skin='portrait'] .dt-zone--minor {
+  min-height: 52px !important;
+  padding: 6px 4px !important;
+}
+
+html[data-skin='portrait'] .dt-zone__label {
+  font-size: 14px !important;
+}
+
+html[data-skin='portrait'] .dt-zone__sub {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .dt-zone__odds,
+html[data-skin='portrait'] .dt-zone__pool,
+html[data-skin='portrait'] .dt-zone__bet {
+  font-size: 11px !important;
+}
+
+/* ---------- 6. 百家乐 ---------- */
+html[data-skin='portrait'] .bac-table {
+  padding: 8px !important;
+  gap: 8px !important;
+  border-radius: 14px !important;
+}
+
+html[data-skin='portrait'] .bac-side {
+  gap: 4px !important;
+}
+
+html[data-skin='portrait'] .bac-side__label {
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .bac-zones,
+html[data-skin='portrait'] .bac-zones.bac-zones--six {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .bac-zone {
+  height: auto !important;
+  min-height: 64px !important;
+  padding: 7px 6px !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .bac-zone__label {
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .bac-zone__odds,
+html[data-skin='portrait'] .bac-zone__pool,
+html[data-skin='portrait'] .bac-zone__bet {
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .bac-zone__hint {
+  display: none !important;
+}
+
+/* ---------- 7. 推筒子 ---------- */
+html[data-skin='portrait'] .banker-box {
+  padding: 6px 10px !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+}
+
+html[data-skin='portrait'] .doors {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .door {
+  height: auto !important;
+  min-height: 92px !important;
+  padding: 8px 6px !important;
+  gap: 3px !important;
+}
+
+html[data-skin='portrait'] .door__label {
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .door__points,
+html[data-skin='portrait'] .door__pool,
+html[data-skin='portrait'] .door__bet {
+  font-size: 11px !important;
+}
+
+/* ---------- 8. 骰宝 ---------- */
+html[data-skin='portrait'] .dice-stage {
+  padding: 8px 10px !important;
+  gap: 6px !important;
+  border-radius: 14px !important;
+}
+
+html[data-skin='portrait'] .dice-3d-die {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 18px !important;
+}
+
+html[data-skin='portrait'] .dice-zones {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .dice-zones > .dice-zone:nth-child(-n + 2) {
+  grid-column: span 3 !important;
+}
+
+html[data-skin='portrait'] .dice-zones > .dice-zone:nth-child(n + 3) {
+  grid-column: span 2 !important;
+}
+
+html[data-skin='portrait'] .dice-zone {
+  height: auto !important;
+  min-height: 62px !important;
+  padding: 7px 6px !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .dice-zone__label {
+  font-size: 14px !important;
+}
+
+html[data-skin='portrait'] .dice-zone__odds,
+html[data-skin='portrait'] .dice-zone__pool,
+html[data-skin='portrait'] .dice-zone__bet {
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .dice-sums {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+html[data-skin='portrait'] .dice-sum {
+  height: auto !important;
+  min-height: 46px !important;
+  padding: 4px 2px !important;
+  gap: 1px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .dice-sum span {
+  display: block !important;
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  opacity: 0.85 !important;
+}
+
+html[data-skin='portrait'] .dice-sum__mybet {
+  font-size: 9px !important;
+  padding: 0 3px !important;
+}
+
+/* ---------- 9. 百人牛牛 ---------- */
+html[data-skin='portrait'] .niuniu-banker-box {
+  padding: 6px 8px !important;
+}
+
+html[data-skin='portrait'] .niuniu-cards-row--pro {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .niuniu-cards-row--pro .poker-stage-card {
+  width: 36px !important;
+  height: 50px !important;
+}
+
+html[data-skin='portrait'] .niuniu-doors--luxury {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .niuniu-door-card {
+  height: auto !important;
+  min-height: 60px !important;
+  padding: 7px 6px !important;
+  gap: 3px !important;
+}
+
+html[data-skin='portrait'] .niuniu-doors--luxury > .niuniu-door-card:last-child {
+  grid-column: span 2 !important;
+}
+
+html[data-skin='portrait'] .niuniu-door-name {
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .niuniu-door-payout,
+html[data-skin='portrait'] .niuniu-door-pool,
+html[data-skin='portrait'] .niuniu-door-mybet {
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .niuniu-door-empty {
+  display: none !important;
+}
+
+/* ---------- 10. 21点 ---------- */
+html[data-skin='portrait'] .bj-table-cards,
+html[data-skin='portrait'] .bj-table-cards--pro {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+}
+
+html[data-skin='portrait'] .bj-row__hand .poker-stage-card {
+  width: 44px !important;
+  height: 62px !important;
+}
+
+html[data-skin='portrait'] .bj-actions,
+html[data-skin='portrait'] .bj-actions.hand-actions--luxury {
+  display: flex !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .bj-actions .action-btn {
+  flex: 1 1 0 !important;
+  min-height: 46px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+html[data-skin='portrait'] .bj-bet-zones,
+html[data-skin='portrait'] .bj-bet-zones.bj-bet-zones--prominent {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .bj-zone-btn {
+  height: auto !important;
+  min-height: 62px !important;
+  padding: 8px 6px !important;
+}
+
+html[data-skin='portrait'] .bj-zone-empty {
+  display: none !important;
+}
+
+/* ---------- 11. 底部共用筹码轨与快捷工具栏（LiveBetControls） ---------- */
+html[data-skin='portrait'] .bet-controls {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 25 !important;
+  margin-top: auto !important;
+  padding: 7px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+  border-radius: 14px 14px 10px 10px !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  background: linear-gradient(180deg, rgba(16, 22, 38, 0.94) 0%, rgba(9, 13, 24, 0.98) 100%) !important;
+  backdrop-filter: blur(10px) !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .bet-controls__mobile-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .bet-controls__mobile-bar::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .bet-current-pill {
+  flex: 0 0 auto !important;
+  padding: 4px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(212, 175, 55, 0.12) !important;
+  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  color: #cbd5e1 !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .bet-current-pill strong {
+  color: #fde68a !important;
+  margin-left: 3px !important;
+}
+
+html[data-skin='portrait'] .bet-mini-tool {
+  flex: 0 0 auto !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+
+html[data-skin='portrait'] .bet-mini-tool.is-active {
+  border-color: rgba(212, 175, 55, 0.7) !important;
+  background: rgba(212, 175, 55, 0.2) !important;
+  color: #fde68a !important;
+}
+
+html[data-skin='portrait'] .bet-mini-tool.is-repeat {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  background: rgba(14, 165, 233, 0.14) !important;
+  color: #7dd3fc !important;
+}
+
+html[data-skin='portrait'] .bet-mini-tool.is-clear {
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-skin='portrait'] .bet-controls__chips {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  gap: 8px !important;
+  padding: 4px 2px 2px !important;
+  margin: 0 !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html[data-skin='portrait'] .bet-controls__chips::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .bet-controls__chips > .chip-btn {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 48px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+html[data-skin='portrait'] .bet-controls__chips > .chip-btn.is-active {
+  transform: translateY(-3px) scale(1.08) !important;
+  box-shadow: 0 0 0 2px #fde68a, 0 6px 14px rgba(212, 175, 55, 0.45) !important;
+}
+
+html[data-skin='portrait'] .chip-btn img {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+html[data-skin='portrait'] .chip-btn span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+
+html[data-skin='portrait'] .bet-controls__extras {
+  margin-top: 0 !important;
+}
+
+html[data-skin='portrait'] .bet-controls__extras .desktop-only-action {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .bet-controls__custom {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .bet-controls__custom.is-mobile-visible {
+  display: flex !important;
+  width: 100% !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+}
+
+html[data-skin='portrait'] .bet-controls__custom.is-mobile-visible input {
+  flex: 1 1 auto !important;
+  min-width: 80px !important;
+  height: 36px !important;
+  font-size: 16px !important;
+  padding: 0 8px !important;
+}
+
+html[data-skin='portrait'] .bet-controls__custom .bet-controls__hint {
+  display: none !important;
+}

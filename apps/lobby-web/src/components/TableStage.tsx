@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { usePortraitSkin } from '../use-portrait-skin';
 import { AvatarWithFrame } from './AvatarWithFrame';
 
 /**
@@ -38,6 +39,36 @@ const SLOTS: Record<number, Slot[]> = {
   ],
 };
 
+/**
+ * 竖屏座位：对手收到舞台上沿，给底部自己的手牌留出拇指区。
+ * 百分比相对舞台。人数与横屏表一致，坐标不能靠 CSS 覆盖，因为渲染时写成了内联 left/top。
+ */
+const PORTRAIT_SLOTS: Record<number, Slot[]> = {
+  1: [{ x: 50, y: 8 }],
+  2: [
+    { x: 22, y: 10 },
+    { x: 78, y: 10 },
+  ],
+  3: [
+    { x: 16, y: 22 },
+    { x: 50, y: 8 },
+    { x: 84, y: 22 },
+  ],
+  4: [
+    { x: 16, y: 26 },
+    { x: 38, y: 8 },
+    { x: 62, y: 8 },
+    { x: 84, y: 26 },
+  ],
+  5: [
+    { x: 12, y: 30 },
+    { x: 32, y: 10 },
+    { x: 50, y: 6 },
+    { x: 68, y: 10 },
+    { x: 88, y: 30 },
+  ],
+};
+
 export interface StageSeat {
   key: string;
   node: ReactNode;
@@ -54,8 +85,10 @@ interface Props {
 }
 
 export function TableStage({ seats, center, bottom, watermark, className = '' }: Props) {
+  const portrait = usePortraitSkin();
   const count = Math.min(Math.max(seats.length, 1), 5);
-  const slots = SLOTS[count] ?? SLOTS[count] ?? SLOTS[3]!;
+  const table = portrait ? PORTRAIT_SLOTS : SLOTS;
+  const slots = table[count] ?? table[3]!;
 
   return (
     <div className={`stage stage--landscape ${className}`}>

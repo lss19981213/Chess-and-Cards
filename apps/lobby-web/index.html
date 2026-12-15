@@ -8,6 +8,26 @@
     <!-- 首屏大图提前预加载，避免大厅骨架出现后再闪一次 -->
     <link rel="preload" as="image" href="/lobby/assets/hero-table.jpg" fetchpriority="high" />
     <title>棋牌娱乐大厅</title>
+    <!--
+      与 src/device-skin.ts 同一套条件，必须在 React 之前写上 data-device / data-skin。
+      短边看 screen，不看窗口宽度。只有手机竖屏才是 portrait。
+    -->
+    <script>
+      (function () {
+        var shortSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+        var ua = navigator.userAgent || '';
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var hoverNone = window.matchMedia && window.matchMedia('(hover: none)').matches;
+        var device = 'desktop';
+        if (shortSide > 0 && shortSide <= 480 && !/iPad|Tablet/i.test(ua)) {
+          if (/Android.+Mobile|iPhone|iPod|Windows Phone/i.test(ua) || (coarse && hoverNone)) device = 'phone';
+        }
+        var phoneShaped = window.innerWidth > 0 && window.innerWidth <= 480 && window.innerHeight > window.innerWidth;
+        var skin = phoneShaped ? 'portrait' : 'landscape';
+        document.documentElement.dataset.device = device;
+        document.documentElement.dataset.skin = skin;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

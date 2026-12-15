@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { cnPointText, speakDealerQuote, speakDealerSequence, stopDealerSpeech, type SpeechSequenceStep } from '../speech';
 import { MahjongTile } from '../components/MahjongTile';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 
 interface DoorView {
   label: string;
@@ -45,8 +47,6 @@ interface Props {
 
 const DOOR_KEYS = ['heaven', 'earth', 'human'] as const;
 
-const PRESET = BET_PRESET_CHIPS;
-
 const TUI_BET_CALLS = [
   '请下注，买定离手喔！',
   '天地人三门请下注，买定离手啦！',
@@ -67,6 +67,48 @@ function DoorCards({ cards, revealed }: { cards: Array<{ id: string; rank: numbe
         />
       ))}
     </div>
+  );
+}
+
+/**
+ * 推筒子路单：通杀红、通赔蓝，天地人有赢有输用绿圈，字是先赢的那一门。
+ *
+ * @param history 从旧到新。
+ * @param round 当前局号。
+ * @param phase 房间阶段。
+ */
+function TuizhuanziTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: TuiSnapshot['history'];
+  round: number;
+  phase: TuiSnapshot['phase'];
+}) {
+  const doorChar: Record<string, string> = { heaven: '天', earth: '地', human: '人' };
+  const beads: TrendBead[] = history.map((item) => {
+    const title = `第${item.round}局 庄${item.banker} 天${item.heaven} 地${item.earth} 人${item.human}`;
+    if (item.winningDoors.length === 0) return { tone: 'red', text: '杀', title };
+    if (item.winningDoors.length === 3) return { tone: 'blue', text: '赔', title };
+    return { tone: 'green', text: doorChar[item.winningDoors[0] ?? ''] ?? '分', title };
+  });
+  const stats: TrendStat[] = [
+    { label: '通杀', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '分胜', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+    { label: '通赔', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+  ];
+  return (
+    <TrendBoard
+      title="推筒子"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      status={trendStatus(phase)}
+    />
   );
 }
 
@@ -415,52 +457,15 @@ export function Tuizhuanzi({ snapshot, myId, status, balance, onBet, onClear }: 
           })}
         </div>
 
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-          {canBet && totals > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-          <div className="bet-controls__custom">
-            <span>自定义</span>
-            <input
-              type="number"
-              min={data.limits.min}
-              step={10}
-              value={amount}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setAmount(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-              }}
-            />
-            <span className="bet-controls__hint">
-              底注 {data.limits.min} · 无上限自由下注
-            </span>
-          </div>
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits.min}
+          balance={balance}
+          canBet={canBet}
+          totalBet={totals}
+          onClearAll={() => onClear()}
+        />
 
         {verdictRevealed && data.results.length > 0 && (
           <div className="lobby-results">
@@ -480,26 +485,7 @@ export function Tuizhuanzi({ snapshot, myId, status, balance, onBet, onClear }: 
       </div>
 
       <aside className="history">
-        <div className="history__title">走势</div>
-        <div className="history__legend">
-          <span>局</span>
-          <span>庄</span>
-          <span>天</span>
-          <span>地</span>
-          <span>人</span>
-        </div>
-        <div className="history__list">
-          {history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...history].reverse().map((item) => (
-            <div key={item.round} className="history__row">
-              <span className="history__no">{item.round}</span>
-              <span className="history__banker">{item.banker}</span>
-              <span className={item.winningDoors.includes('heaven') ? 'is-hit' : ''}>{item.heaven}</span>
-              <span className={item.winningDoors.includes('earth') ? 'is-hit' : ''}>{item.earth}</span>
-              <span className={item.winningDoors.includes('human') ? 'is-hit' : ''}>{item.human}</span>
-            </div>
-          ))}
-        </div>
+        <TuizhuanziTrend history={history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

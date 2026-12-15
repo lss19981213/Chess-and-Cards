@@ -16,6 +16,7 @@
  *   ~4020  21点与牛牛展台
  *   ~4089  牛牛专用
  * 玩法 gameId → 文件：docs/GAME_MAP.md ；总览 CONTEXT.md
+ * 手机竖屏皮见 portrait-*.css（html[data-skin="portrait"]），不要写进本文件。
  */
 
 :root {
@@ -2146,13 +2147,14 @@ html, body, #root {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  background: transparent;
+  border: 2px solid currentColor;
 }
 
-.trend-dot.tone--red { background: #d82b2b; }
-.trend-dot.tone--blue { background: #2b74d8; }
-.trend-dot.tone--green { background: #28a745; }
-.trend-dot.tone--neutral { background: #6c757d; }
+.trend-dot.tone--red { color: #ff5a5a; }
+.trend-dot.tone--blue { color: #5aa6ff; }
+.trend-dot.tone--green { color: #3dce73; }
+.trend-dot.tone--neutral { color: #8b97ad; }
 
 .room-card__footer {
   display: flex;

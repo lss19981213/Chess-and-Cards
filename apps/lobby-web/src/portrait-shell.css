@@ -1,0 +1,1241 @@
+/**
+ * 手机竖屏壳：大厅、房间顶栏、荷官、弹层、结算。
+ *
+ * 只在 html[data-skin="portrait"] 下生效。电脑缩窗不会带上这个属性。
+ * 现有主题大量使用 !important，这里必须同样用 !important，否则高度和分栏盖不住。
+ *
+ * 分区：
+ *   大厅顶栏 / 分类 / 九宫格 / 荷官
+ *   房间顶栏 / 荷官细条 / 玩家抽屉 / 观战条
+ *   弹层与结算
+ */
+
+html[data-skin='portrait'] {
+  --portrait-pad: 8px;
+}
+
+html[data-skin='portrait'],
+html[data-skin='portrait'] body,
+html[data-skin='portrait'] #root,
+html[data-skin='portrait'] .landscape-app-root,
+html[data-skin='portrait'] .landscape-stage-container {
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+/* ---------- 大厅：按手机竖幅重排，不再把桌面九宫格压扁 ---------- */
+
+html[data-skin='portrait'] .lobby--commercial-grade {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+
+html[data-skin='portrait'] .lobby-main-header,
+html[data-skin='portrait'] .app-top {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: calc(6px + env(safe-area-inset-top)) 8px 6px !important;
+}
+
+html[data-skin='portrait'] .app-top__left {
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 8px !important;
+  justify-content: space-between !important;
+}
+
+html[data-skin='portrait'] .app-top__user {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  padding: 2px 8px 2px 2px !important;
+}
+
+html[data-skin='portrait'] .app-avatar-wrapper,
+html[data-skin='portrait'] .app-avatar {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+html[data-skin='portrait'] .app-top__xp-bar,
+html[data-skin='portrait'] .wallet-label,
+html[data-skin='portrait'] .feature-bubble-hint,
+html[data-skin='portrait'] .tool-divider {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .user-name-text {
+  max-width: 88px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .app-top__wallet {
+  flex: 0 0 auto !important;
+  padding: 4px 8px !important;
+}
+
+html[data-skin='portrait'] .app-top__tools {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  padding-bottom: 0 !important;
+}
+
+html[data-skin='portrait'] .top-feature-pill {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  justify-content: center !important;
+  padding: 0 4px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .top-settings-wrap {
+  position: static !important;
+  min-width: 0 !important;
+}
+
+html[data-skin='portrait'] .top-settings-popover {
+  position: fixed !important;
+  top: auto !important;
+  right: 12px !important;
+  bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+  left: 12px !important;
+  width: auto !important;
+  z-index: 240 !important;
+  max-height: 60dvh !important;
+  overflow: auto !important;
+}
+
+html[data-skin='portrait'] .guest-auth-banner {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  margin: 0 10px !important;
+  padding: 8px 10px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .guest-auth-banner__text strong {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .guest-auth-banner__actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .guest-auth-banner__actions button {
+  flex: 1 1 30% !important;
+  min-height: 40px !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  padding: 8px 6px !important;
+}
+
+html[data-skin='portrait'] .commercial-lobby-stage {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 8px 10px 8px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .commercial-nav-rail {
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-skin='portrait'] .commercial-nav-rail .nav-rail-item {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  gap: 4px !important;
+  padding: 0 10px !important;
+}
+
+html[data-skin='portrait'] .nav-rail-label {
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .nav-rail-badge {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .game-live-heat-badge {
+  max-width: calc(100% - 70px) !important;
+  overflow: hidden !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+}
+
+html[data-skin='portrait'] .game-badge-tag {
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+}
+
+html[data-skin='portrait'] .commercial-nine-grid-wrapper,
+html[data-skin='portrait'] .commercial-games-carousel-wrapper {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .commercial-nine-grid-container {
+  overflow: auto !important;
+  justify-content: flex-start !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-skin='portrait'] .commercial-nine-grid {
+  height: auto !important;
+  min-height: 0 !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: 92px !important;
+  align-content: start !important;
+  gap: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card:hover {
+  transform: none !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__poster {
+  flex: 0 0 92px !important;
+  width: 92px !important;
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 92px !important;
+  border-radius: 14px 0 0 14px !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__poster img {
+  width: 92px !important;
+  height: 92px !important;
+  transform: none !important;
+}
+
+html[data-skin='portrait'] .game-live-heat-badge,
+html[data-skin='portrait'] .game-badge-tag,
+html[data-skin='portrait'] .game-maint-badge {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 8px 10px !important;
+  gap: 4px !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .meta-text-col {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .meta-title {
+  width: 100% !important;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .card-entry-info {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .entry-stakes-text {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .entry-speed-tag {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .meta-actions-row {
+  width: 100% !important;
+  margin-top: 2px !important;
+}
+
+html[data-skin='portrait'] .commercial-game-card__meta .btn-quick-play-gold,
+html[data-skin='portrait'] .commercial-game-card__meta .btn-choose-room-subtle {
+  height: 36px !important;
+  min-height: 36px !important;
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .carousel-arrow-btn,
+html[data-skin='portrait'] .nine-grid-pagination-bar {
+  display: none !important;
+}
+
+/* 荷官改成列表下方一条，不再浮在按钮上 */
+html[data-skin='portrait'] .commercial-dealer-companion-stand {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 56px !important;
+  flex: 0 0 56px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+  background: rgba(14, 18, 30, 0.96) !important;
+  border: none !important;
+  border-top: 1px solid rgba(243, 207, 122, 0.35) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  z-index: 5 !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand .companion-speech-bubble {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  position: static !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand .bubble-content {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand .companion-footer-actions {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand .companion-portrait-wrapper {
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 40px !important;
+  margin: 0 !important;
+  position: static !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand .companion-portrait-wrapper img {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand.is-sheet-open {
+  height: auto !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+}
+
+html[data-skin='portrait'] .commercial-dealer-companion-stand.is-sheet-open .companion-footer-actions {
+  display: flex !important;
+  position: static !important;
+  width: 100% !important;
+}
+
+/* ---------- 房间壳 ---------- */
+
+html[data-skin='portrait'] .room--luxury,
+html[data-skin='portrait'] .room {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .room-topbar {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  align-content: flex-start !important;
+  gap: 6px !important;
+  padding: calc(6px + env(safe-area-inset-top)) 10px 6px !important;
+}
+
+/* 返回、牌局名和操作同一行，把高度留给牌桌 */
+html[data-skin='portrait'] .room-topbar__left {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 42% !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .luxury-back-btn span:not(.back-arrow) {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .room-info-pill {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .room-info-pill strong {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 15px !important;
+}
+
+html[data-skin='portrait'] .room-no,
+html[data-skin='portrait'] .room-tier-tag,
+html[data-skin='portrait'] .room-status-dot,
+html[data-skin='portrait'] .room-status-label,
+html[data-skin='portrait'] .room-topbar__center {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .room-topbar__right {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 58% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+html[data-skin='portrait'] .room-self-avatar-chip {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .room-topbar__right button,
+html[data-skin='portrait'] .room-wallet-badge,
+html[data-skin='portrait'] .room-self-avatar-chip,
+html[data-skin='portrait'] .luxury-back-btn {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .room-viewport {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .room-stage-container {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+}
+
+html[data-skin='portrait'] .room-dealer-companion {
+  position: relative !important;
+  top: 0 !important;
+  right: auto !important;
+  left: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  width: calc(100% - 16px) !important;
+  max-width: none !important;
+  margin: 8px 8px 0 !important;
+  padding: 6px 8px !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  border-radius: 14px !important;
+  white-space: normal !important;
+  z-index: 5 !important;
+}
+
+html[data-skin='portrait'] .room-dealer-avatar {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+html[data-skin='portrait'] .room-dealer-speech {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .room-dealer-name,
+html[data-skin='portrait'] .room-dealer-text,
+html[data-skin='portrait'] .room-dealer-companion strong,
+html[data-skin='portrait'] .room-dealer-companion span,
+html[data-skin='portrait'] .room-dealer-companion small {
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .room-dealer-tip-slot,
+html[data-skin='portrait'] .room-dealer-companion .dealer-tip-widget {
+  flex: 0 0 auto !important;
+}
+
+html[data-skin='portrait'] .room-dealer-companion .btn-tip-dealer-gold {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .room-dealer-companion .tip-btn-text {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .lobby-game__bar {
+  margin-top: 6px !important;
+  padding: 4px 8px 8px !important;
+  justify-content: center !important;
+  gap: 6px 10px !important;
+}
+
+html[data-skin='portrait'] .room-stage-container > .lobby-game,
+html[data-skin='portrait'] .room-stage-container > .card-game-viewport,
+html[data-skin='portrait'] .room-stage-container > .showdown,
+html[data-skin='portrait'] .room-stage-container > .stage,
+html[data-skin='portrait'] .room-stage-container > .mj3d-arena,
+html[data-skin='portrait'] .room-stage-container > .boardgame,
+html[data-skin='portrait'] .room-stage-container > .slots-game {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .room-players-drawer {
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 46dvh !important;
+  border-left: none !important;
+  border-top: 1px solid rgba(243, 207, 122, 0.35) !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  overflow: auto !important;
+}
+
+html[data-skin='portrait'] .spectator-hud-bar {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  z-index: 30 !important;
+}
+
+html[data-skin='portrait'] .btn-spectator-sitdown,
+html[data-skin='portrait'] .btn-spectator-cancel {
+  min-height: 44px !important;
+}
+
+/* 牌局里重复的荷官条让给房间细条，把高度留给牌面 */
+html[data-skin='portrait'] .table-dealer-host {
+  display: none !important;
+}
+
+/* ---------- 弹层与结算 ---------- */
+
+html[data-skin='portrait'] .modal-mask {
+  padding: 0 !important;
+  align-items: flex-end !important;
+  justify-content: stretch !important;
+  place-items: end stretch !important;
+}
+
+html[data-skin='portrait'] .modal,
+html[data-skin='portrait'] .modal-mask .modal {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: min(88dvh, 100%) !important;
+  border-radius: 18px 18px 0 0 !important;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+  overflow: auto !important;
+}
+
+html[data-skin='portrait'] .settle-dialog--deluxe {
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 92dvh !important;
+  border-radius: 18px 18px 0 0 !important;
+  overflow: auto !important;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+}
+
+html[data-skin='portrait'] .settle-dealer-celebrate {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .settle-bubble-viewport {
+  top: auto !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  left: 8px !important;
+  right: 8px !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html[data-skin='portrait'] .stock-modal-backdrop {
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+
+html[data-skin='portrait'] .stock-modal-window {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  overflow: auto !important;
+}
+
+html[data-skin='portrait'] .stock-portfolio-strip,
+html[data-skin='portrait'] .stock-market-layout {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html[data-skin='portrait'] input,
+html[data-skin='portrait'] textarea,
+html[data-skin='portrait'] select {
+  font-size: 16px !important;
+}
+
+/* ============================================================================
+   H5 竖屏全局公告、牌桌顶栏折叠菜单、荷官打赏与全弹窗精细适配
+   ============================================================================ */
+
+/* ---------- 全局悬浮公告条：安全区避让 + 紧凑不遮顶栏 ---------- */
+html[data-skin='portrait'] .global-floating-announcement-banner {
+  top: max(6px, env(safe-area-inset-top)) !important;
+  left: 8px !important;
+  right: 8px !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  border-radius: 12px !important;
+  z-index: 380 !important;
+}
+
+html[data-skin='portrait'] .gfa-banner__inner {
+  padding: 6px 8px !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .gfa-banner__badge {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-skin='portrait'] .gfa-banner__text {
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .gfa-btn {
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  min-height: 26px !important;
+}
+
+/* ---------- 房间顶栏：释放宽度，只留筹码、聊天与汉堡菜单 ---------- */
+html[data-skin='portrait'] .room-topbar {
+  position: relative !important;
+  padding: calc(4px + env(safe-area-inset-top)) 8px 4px !important;
+  min-height: 44px !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .room-topbar__left {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .room-topbar__left .luxury-back-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+}
+
+html[data-skin='portrait'] .room-topbar__left .room-info-pill {
+  padding: 4px 10px !important;
+  min-width: 0 !important;
+  max-width: 140px !important;
+}
+
+html[data-skin='portrait'] .room-topbar__left .room-info-pill strong {
+  font-size: 13px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .room-topbar__center:not(:empty) {
+  display: flex !important;
+  position: fixed !important;
+  top: calc(48px + env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 260 !important;
+  pointer-events: none !important;
+}
+
+html[data-skin='portrait'] .turn-countdown-pill {
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+html[data-skin='portrait'] .room-topbar__right {
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  gap: 6px !important;
+  justify-content: flex-end !important;
+}
+
+html[data-skin='portrait'] .room-topbar__right > :not(.room-wallet-badge):not(.room-mobile-actions) {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .room-wallet-badge {
+  height: 32px !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  order: -1 !important;
+}
+
+html[data-skin='portrait'] .room-mobile-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .room-mobile-icon-btn {
+  position: relative !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  background: rgba(18, 25, 42, 0.9) !important;
+  color: #f8e3a3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+}
+
+html[data-skin='portrait'] .room-mobile-icon-btn.is-active {
+  background: linear-gradient(135deg, #d4af37, #a87b1e) !important;
+  color: #090d16 !important;
+  border-color: #fde68a !important;
+}
+
+html[data-skin='portrait'] .room-mobile-badge {
+  position: absolute !important;
+  top: -4px !important;
+  right: -4px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  background: #ef4444 !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 16px !important;
+  text-align: center !important;
+  border: 1px solid #0b101b !important;
+}
+
+/* ---------- 房内荷官伴游条：超薄流金提示栏，打赏弹窗固定底部居中 ---------- */
+html[data-skin='portrait'] .room-dealer-companion {
+  margin: 0 8px 4px !important;
+  padding: 4px 8px !important;
+  min-height: 34px !important;
+  border-radius: 12px !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .room-dealer-avatar {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+html[data-skin='portrait'] .room-dealer-speech {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-skin='portrait'] .room-dealer-companion .btn-tip-dealer-gold {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+}
+
+html[data-skin='portrait'] .tip-menu-bubble {
+  position: fixed !important;
+  top: auto !important;
+  right: 10px !important;
+  left: 10px !important;
+  bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+  width: auto !important;
+  max-width: 420px !important;
+  margin: 0 auto !important;
+  max-height: 68dvh !important;
+  overflow-y: auto !important;
+  z-index: 330 !important;
+}
+
+html[data-skin='portrait'] .tip-gifts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+/* ---------- 房间底部菜单抽屉 ---------- */
+html[data-skin='portrait'] .h5-room-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: rgba(4, 7, 14, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(180deg, rgba(20, 27, 46, 0.98) 0%, rgba(10, 14, 24, 0.99) 100%);
+  border-top: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 20px 20px 0 0;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet__head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet__head strong {
+  color: #fde68a;
+  font-size: 16px;
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet__head span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+html[data-skin='portrait'] .h5-room-menu-sheet__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+html[data-skin='portrait'] .h5-room-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-skin='portrait'] .h5-room-menu-item {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+html[data-skin='portrait'] .h5-room-menu-item.is-on {
+  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.12);
+  color: #fde68a;
+}
+
+html[data-skin='portrait'] .h5-room-menu-item__icon {
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+/* ---------- 悬浮表情与聊天：隐藏桌角浮动按钮，面板改为不挡底栏浮层 ---------- */
+html[data-skin='portrait'] .table-emote-trigger-container {
+  position: static !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .table-emote-trigger-container > .emote-trigger-btn {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .floating-emote-bar {
+  position: fixed !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 460px !important;
+  margin: 0 auto !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 10px !important;
+  z-index: 300 !important;
+  pointer-events: auto !important;
+}
+
+html[data-skin='portrait'] .room-chat-drawer {
+  position: fixed !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  width: auto !important;
+  max-width: 460px !important;
+  margin: 0 auto !important;
+  max-height: 56dvh !important;
+  z-index: 310 !important;
+  pointer-events: auto !important;
+}
+
+/* ---------- 牌桌等待就绪卡片：居中紧凑不溢出 ---------- */
+html[data-skin='portrait'] .table-waiting-overlay {
+  padding: 12px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .waiting-card {
+  width: calc(100vw - 24px) !important;
+  max-width: 400px !important;
+  max-height: 78dvh !important;
+  overflow-y: auto !important;
+  padding: 16px 14px !important;
+  border-radius: 18px !important;
+}
+
+html[data-skin='portrait'] .waiting-players-row {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+html[data-skin='portrait'] .waiting-actions-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .waiting-actions-row button {
+  min-height: 44px !important;
+  width: 100% !important;
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .waiting-bot-diff-switch {
+  grid-column: 1 / -1 !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+}
+
+/* ---------- 改命股市弹窗：2×2 资产卡 + 水平股池 + 可滚动表格 ---------- */
+html[data-skin='portrait'] .stock-modal-header {
+  padding: 10px 12px !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .stock-modal-title {
+  font-size: 15px !important;
+}
+
+html[data-skin='portrait'] .stock-modal-subtitle {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .stock-portfolio-strip {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+}
+
+html[data-skin='portrait'] .stock-portfolio-strip .portfolio-card {
+  padding: 8px 10px !important;
+}
+
+html[data-skin='portrait'] .stock-portfolio-strip .card-sub {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .stock-nav-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-skin='portrait'] .stock-tab-btn {
+  flex: 0 0 auto !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .stock-market-layout {
+  gap: 10px !important;
+  padding: 8px 10px 24px !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .stock-sidebar {
+  width: 100% !important;
+  max-height: none !important;
+  padding: 8px !important;
+}
+
+html[data-skin='portrait'] .category-filter-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+html[data-skin='portrait'] .category-filter-bar .cat-pill {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .stock-items-scroll {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  max-height: none !important;
+  padding-bottom: 4px !important;
+}
+
+html[data-skin='portrait'] .stock-list-item {
+  flex: 0 0 132px !important;
+  padding: 8px 10px !important;
+}
+
+html[data-skin='portrait'] .stock-chart-panel,
+html[data-skin='portrait'] .stock-trade-panel {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html[data-skin='portrait'] .stock-metrics-row {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .stock-table-card {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html[data-skin='portrait'] .stock-data-table {
+  min-width: 620px !important;
+  font-size: 12px !important;
+}
+
+/* ---------- 头像框商城 / 荷官换装 / 规则 / 工单 / 玩家名片 ---------- */
+html[data-skin='portrait'] .modal-mask .modal,
+html[data-skin='portrait'] .avatar-frame-modal,
+html[data-skin='portrait'] .dealer-wardrobe-modal,
+html[data-skin='portrait'] .feedback-modal,
+html[data-skin='portrait'] .rules-modal,
+html[data-skin='portrait'] .player-card-modal {
+  width: calc(100vw - 16px) !important;
+  max-width: 100vw !important;
+  max-height: 88dvh !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+  border-radius: 16px !important;
+}
+
+html[data-skin='portrait'] .avatar-frame-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+html[data-skin='portrait'] .avatar-frame-preview-panel {
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .skin-selector-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .skin-preview-stage {
+  max-height: 210px !important;
+}
+
+html[data-skin='portrait'] .feedback-row-2,
+html[data-skin='portrait'] .feedback-list-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+html[data-skin='portrait'] .feedback-ticket-sidebar,
+html[data-skin='portrait'] .feedback-detail-pane {
+  width: 100% !important;
+  max-height: none !important;
+}
+
+html[data-skin='portrait'] .feedback-cat-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+html[data-skin='portrait'] .player-card-modal__stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+

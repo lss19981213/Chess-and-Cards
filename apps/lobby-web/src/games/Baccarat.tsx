@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { cnPointText, speakDealerQuote, speakDealerSequence, stopDealerSpeech } from '../speech';
 import { cardArt, cardLabel, isRedCard, type CardView } from './cards';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 
 interface SideView {
   points: number | null;
@@ -35,8 +37,6 @@ interface Props {
   onBet: (area: string, amount: number) => void;
   onClear: (area?: string) => void;
 }
-
-const PRESET = BET_PRESET_CHIPS;
 
 const ZONES: Array<{ key: string; label: string; odds: string; desc: string }> = [
   { key: 'player_pair', label: '闲对子', odds: '1 : 11', desc: '闲家两张同点' },
@@ -94,6 +94,47 @@ function Hand({
       </div>
       <div className="bac-hand__points">{revealed && side.points !== null ? `${side.points} 点` : '—'}</div>
     </div>
+  );
+}
+
+/**
+ * 百家乐路单：庄红、闲蓝、和绿。和局不换列，只在上一颗上记一笔。
+ *
+ * @param history 从旧到新的开奖。可空数组。
+ * @param round 当前局号，显示在顶栏右侧。
+ * @param phase 房间阶段，决定路单正中的大字。
+ */
+function BaccaratTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: BacSnapshot['history'];
+  round: number;
+  phase: BacSnapshot['phase'];
+}) {
+  const beads: TrendBead[] = history.map((item) => ({
+    tone: item.outcome === 'banker' ? 'red' : item.outcome === 'player' ? 'blue' : 'green',
+    text: item.outcome === 'banker' ? '庄' : item.outcome === 'player' ? '闲' : '和',
+    title: `第${item.round}局 闲${item.playerPoints} 庄${item.bankerPoints}`,
+  }));
+  const stats: TrendStat[] = [
+    { label: '庄', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '和', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+    { label: '闲', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+  ];
+  return (
+    <TrendBoard
+      title="百家乐"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      greenAsTie
+      status={trendStatus(phase)}
+    />
   );
 }
 
@@ -389,52 +430,15 @@ export function Baccarat({ snapshot, myId, status, balance, onBet, onClear }: Pr
           })}
         </div>
 
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-          {canBet && betting > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-          <div className="bet-controls__custom">
-            <span>自定义</span>
-            <input
-              type="number"
-              min={data.limits.min}
-              step={10}
-              value={amount}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setAmount(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-              }}
-            />
-            <span className="bet-controls__hint">
-              底注 {data.limits.min} · 无上限自由下注
-            </span>
-          </div>
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits.min}
+          balance={balance}
+          canBet={canBet}
+          totalBet={betting}
+          onClearAll={() => onClear()}
+        />
 
         {outcomeRevealed && data.results.length > 0 && (
           <div className="lobby-results">
@@ -454,30 +458,7 @@ export function Baccarat({ snapshot, myId, status, balance, onBet, onClear }: Pr
       </div>
 
       <aside className="history">
-        <div className="history__title">走势</div>
-        <div className="history__legend history__legend--dice">
-          <span>局</span>
-          <span>闲</span>
-          <span>庄</span>
-          <span>果</span>
-        </div>
-        <div className="history__list">
-          {data.history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...data.history].reverse().map((item) => (
-            <div key={item.round} className="history__row history__row--dice">
-              <span className="history__no">{item.round}</span>
-              <span className="history__banker">{item.playerPoints}</span>
-              <span>{item.bankerPoints}</span>
-              <span
-                className={
-                  item.outcome === 'player' ? 'is-small' : item.outcome === 'banker' ? 'is-big' : 'is-triple'
-                }
-              >
-                {item.outcome === 'player' ? '闲' : item.outcome === 'banker' ? '庄' : '和'}
-              </span>
-            </div>
-          ))}
-        </div>
+        <BaccaratTrend history={data.history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

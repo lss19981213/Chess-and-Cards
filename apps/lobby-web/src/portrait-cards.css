@@ -1,0 +1,381 @@
+/**
+ * 扑克类牌桌（斗地主 / 跑得快 / 德州扑克 / 扎金花 / 梭哈）手机竖屏皮肤：
+ * 目标：选牌浮起不裁头、20张手牌左右不裁边、出牌区/公牌区与操作底座 flex 堆叠永不互相遮挡。
+ */
+
+/* ---------- 1. 通用桌台骨架（斗地主 / 跑得快 / 德州共用 TableStage） ---------- */
+html[data-skin='portrait'] .stage--landscape {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .stage__rail {
+  flex: 1 1 auto !important;
+  width: calc(100% - 10px) !important;
+  height: auto !important;
+  min-height: 170px !important;
+  margin: 4px auto 0 !important;
+  border-radius: 22px !important;
+  padding: 6px !important;
+}
+
+html[data-skin='portrait'] .stage__felt {
+  border-radius: 18px !important;
+}
+
+html[data-skin='portrait'] .stage__bottom {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 6px calc(6px + env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+  align-items: stretch !important;
+}
+
+html[data-skin='portrait'] .stage__seat {
+  transform: scale(0.9) !important;
+}
+
+html[data-skin='portrait'] .seat--luxury {
+  max-width: 146px !important;
+  padding: 5px 8px !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .center-play__cards--pro {
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .center-play__card-lg {
+  width: 44px !important;
+  height: 62px !important;
+}
+
+/* ---------- 2. 斗地主 / 跑得快（CardTable） ---------- */
+html[data-skin='portrait'] .card-game-viewport,
+html[data-skin='portrait'] .card-game-viewport--pro {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .hand-super-area,
+html[data-skin='portrait'] .hand-super-area--pro {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+html[data-skin='portrait'] .card-table-toolbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 5px 8px !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .ddz-bottom-cards {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .ddz-mini-card {
+  width: 22px !important;
+  height: 30px !important;
+  font-size: 10px !important;
+}
+
+html[data-skin='portrait'] .ddz-mult-badge {
+  font-size: 11px !important;
+  padding: 2px 6px !important;
+}
+
+html[data-skin='portrait'] .card-toolbar-btns {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .btn-card-tool {
+  min-height: 30px !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+}
+
+html[data-skin='portrait'] .card-counter-bar {
+  display: grid !important;
+  grid-template-columns: repeat(15, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  padding: 4px 5px !important;
+  border-radius: 8px !important;
+}
+
+html[data-skin='portrait'] .counter-cell {
+  padding: 2px 0 !important;
+  font-size: 10px !important;
+}
+
+/* 核心修复：移除 64px 固定高度和 overflow:hidden，保留顶部浮起空间与边缘平滑滚动 */
+html[data-skin='portrait'] .hand-cards-rack,
+html[data-skin='portrait'] .hand-cards-rack--pro {
+  height: auto !important;
+  min-height: 98px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 20px 10px 4px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  justify-content: safe center !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .hand-cards-rack::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .hand-cards-rack .pcard,
+html[data-skin='portrait'] .hand-cards-rack .hand__card {
+  width: 52px !important;
+  min-width: 52px !important;
+  height: 74px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-skin='portrait'] .hand-cards-rack .hand__card.is-selected {
+  transform: translateY(-14px) !important;
+}
+
+html[data-skin='portrait'] .hand-action-dock-center,
+html[data-skin='portrait'] .hand-action-dock-center--pro,
+html[data-skin='portrait'] .ddz-bid-dock {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 2px 0 0 !important;
+}
+
+html[data-skin='portrait'] .hand-action-dock-center .action-btn,
+html[data-skin='portrait'] .texas-action-row .action-btn,
+html[data-skin='portrait'] .showdown .action-btn {
+  min-height: 44px !important;
+  height: 44px !important;
+  min-width: 72px !important;
+  padding: 0 14px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  flex: 1 1 auto !important;
+}
+
+/* ---------- 3. 德州扑克 ---------- */
+html[data-skin='portrait'] .texas-center--pro {
+  gap: 6px !important;
+  padding: 6px !important;
+}
+
+html[data-skin='portrait'] .texas-street-bar {
+  gap: 4px !important;
+  font-size: 10px !important;
+}
+
+html[data-skin='portrait'] .texas-streets {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  gap: 5px !important;
+}
+
+html[data-skin='portrait'] .texas-board-card {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 68px !important;
+}
+
+html[data-skin='portrait'] .texas-opp-card {
+  width: 28px !important;
+  height: 40px !important;
+}
+
+html[data-skin='portrait'] .texas-bottom-dock {
+  width: 100% !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .texas-my-hand-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+html[data-skin='portrait'] .texas-hole-card {
+  width: 58px !important;
+  min-width: 58px !important;
+  height: 82px !important;
+}
+
+html[data-skin='portrait'] .texas-controls-panel {
+  padding: 8px !important;
+  gap: 6px !important;
+  border-radius: 12px !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .texas-preset-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 2px !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .texas-preset-btn {
+  flex: 0 0 auto !important;
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .texas-action-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .texas-raise-group {
+  flex: 1 1 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .texas-raise-slider {
+  flex: 1 1 130px !important;
+  min-width: 110px !important;
+}
+
+html[data-skin='portrait'] .texas-raise-group input[type='number'] {
+  width: 78px !important;
+  height: 36px !important;
+  font-size: 15px !important;
+}
+
+/* ---------- 4. 扎金花 / 梭哈 ---------- */
+html[data-skin='portrait'] .showdown,
+html[data-skin='portrait'] .showdown--pro {
+  height: 100% !important;
+  width: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 6px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html[data-skin='portrait'] .showdown-top-hub {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+html[data-skin='portrait'] .showdown__bar--pro {
+  padding: 6px 10px !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .showdown__seats,
+html[data-skin='portrait'] .showdown-seats {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding-bottom: 4px !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .showdown__seat {
+  flex: 0 0 150px !important;
+  min-width: 150px !important;
+  padding: 7px 8px !important;
+}
+
+html[data-skin='portrait'] .showdown-seat-card {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 48px !important;
+}
+
+html[data-skin='portrait'] .showdown__hand-wrap--pro {
+  padding: 8px !important;
+  border-radius: 14px !important;
+}
+
+html[data-skin='portrait'] .showdown-my-card {
+  width: 66px !important;
+  min-width: 66px !important;
+  height: 92px !important;
+}
+
+html[data-skin='portrait'] .showdown-pk-wrap {
+  position: relative !important;
+  flex: 1 1 auto !important;
+}
+
+html[data-skin='portrait'] .showdown-pk-picker {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(80px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  z-index: 280 !important;
+}
+
+html[data-skin='portrait'] .btn-pk-target {
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+}

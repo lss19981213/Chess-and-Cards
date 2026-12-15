@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { cnPointText, speakDealerQuote, speakDealerSequence, stopDealerSpeech, type SpeechSequenceStep } from '../speech';
 import { cardArt, cardBackArt, cardLabel, isRedCard, type CardView } from './cards';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 
 interface BlackjackSnapshot {
   phase: string;
@@ -35,7 +37,7 @@ interface Props {
   onAction: (cmd: string, amount?: number) => void;
 }
 
-const PRESET = BET_PRESET_CHIPS;
+const MIN_BET_PRESET = 10;
 
 const BLACKJACK_BET_CALLS = [
   '请下注，买定离手喔！',
@@ -43,6 +45,47 @@ const BLACKJACK_BET_CALLS = [
   '买定离手啦，二十一点马上发牌！',
   '下注倒计时，买定离手咯！',
 ];
+
+/**
+ * 21 点路单按玩家自己的输赢：胜红、负蓝、平绿。平局单独占一格。
+ *
+ * @param history 从旧到新。
+ * @param round 当前局号。
+ * @param phase 房间阶段。
+ */
+function BlackjackTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: BlackjackSnapshot['history'];
+  round: number;
+  phase: string;
+}) {
+  const beads: TrendBead[] = history.map((item) => {
+    const title = `第${item.round}局 我${item.playerPoints ?? '—'} 庄${item.dealerPoints}`;
+    if (item.outcome === 'win') return { tone: 'red', text: '胜', title };
+    if (item.outcome === 'lose') return { tone: 'blue', text: '负', title };
+    return { tone: 'green', text: '平', title };
+  });
+  const stats: TrendStat[] = [
+    { label: '胜', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '负', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+    { label: '平', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+  ];
+  return (
+    <TrendBoard
+      title="21点"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      status={trendStatus(phase)}
+    />
+  );
+}
 
 export function Blackjack({ snapshot, myId, status, balance, onBet, onClear, onAction }: Props) {
   const data = snapshot as unknown as BlackjackSnapshot | undefined;
@@ -478,54 +521,15 @@ export function Blackjack({ snapshot, myId, status, balance, onBet, onClear, onA
         </div>
 
         {/* 下注控制区 */}
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-
-          {canBet && betting > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-
-          <div className="bet-controls__custom">
-            <span>自定义</span>
-            <input
-              type="number"
-              min={data.limits.min}
-              step={10}
-              value={amount}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setAmount(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-              }}
-            />
-            <span className="bet-controls__hint">
-              底注 {data.limits.min} · 无上限自由下注
-            </span>
-          </div>
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits?.min ?? MIN_BET_PRESET}
+          balance={balance}
+          canBet={canBet}
+          totalBet={betting}
+          onClearAll={() => onClear()}
+        />
 
         {/* 结果栏 */}
         {resultsVisible && data.results.length > 0 && (
@@ -547,26 +551,7 @@ export function Blackjack({ snapshot, myId, status, balance, onBet, onClear, onA
 
       {/* 历史走势 */}
       <aside className="history">
-        <div className="history__title">走势</div>
-        <div className="history__legend">
-          <span>局</span>
-          <span>我</span>
-          <span>庄</span>
-          <span>果</span>
-        </div>
-        <div className="history__list">
-          {data.history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...data.history].reverse().map((item) => (
-            <div key={item.round} className="history__row">
-              <span className="history__no">{item.round}</span>
-              <span>{item.playerPoints ?? '—'}</span>
-              <span>{item.dealerPoints}</span>
-              <span className={item.outcome === 'win' ? 'is-hit' : ''}>
-                {item.outcome === 'win' ? '胜' : item.outcome === 'lose' ? '负' : '平'}
-              </span>
-            </div>
-          ))}
-        </div>
+        <BlackjackTrend history={data.history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

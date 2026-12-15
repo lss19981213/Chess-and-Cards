@@ -14,6 +14,7 @@
 | blackjack | `games/blackjack` | `Blackjack.tsx` |
 
 共同点：`phase` 时间轴、`bet`/`clear`、平台常驻房、`persistent`、倒计时与路单。  
+路单统一用 `TrendBoard`（珠盘大路）：红蓝对家、绿为和或特殊结果，同色向下、换色换列。  
 共享下注限额：`packages/game-sdk/src/betting.ts`。
 
 ## trick（出牌压制）

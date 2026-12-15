@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
+import { chipArt } from '../chips';
 import { DEALER_MAIN } from '../assets';
 import { audio } from '../audio';
 import { speakDealerQuote, stopDealerSpeech } from '../speech';
 import { cardArt, cardBackArt, cardLabel, isRedCard, type CardView } from './cards';
 import { usePhaseCountdown } from './usePhaseCountdown';
+import { LiveBetControls } from '../components/LiveBetControls';
+import { TrendBoard, trendStatus, type TrendBead, type TrendStat } from '../components/TrendBoard';
 
 interface NiuniuSnapshot {
   phase: string;
@@ -31,8 +33,6 @@ interface Props {
   onClear: (area?: string) => void;
 }
 
-const PRESET = BET_PRESET_CHIPS;
-
 const NIUNIU_BET_CALLS = [
   '请下注，买定离手喔！',
   '各位老板请下注，押中牛牛一赔五喔！',
@@ -52,6 +52,47 @@ function niuVoiceText(niu: number | null, label: string): string {
   if (niu !== null && niu >= 10) return '恭喜开出牛牛！';
   if (label === '牛牛') return '恭喜开出牛牛！';
   return label ? `${label}！` : '无牛！';
+}
+
+/**
+ * 斗牛路单：牛牛红、无牛蓝，牛一到牛九用绿圈标点数。
+ *
+ * @param history 从旧到新，记的是庄家牌型。
+ * @param round 当前局号。
+ * @param phase 房间阶段。
+ */
+function NiuniuTrend({
+  history,
+  round,
+  phase,
+}: {
+  history: NiuniuSnapshot['history'];
+  round: number;
+  phase: string;
+}) {
+  const beads: TrendBead[] = history.map((item) => {
+    const title = `第${item.round}局 ${item.label}`;
+    if (item.niu >= 10 || item.label.includes('牛牛')) return { tone: 'red', text: '牛', title };
+    if (item.niu <= 0 || item.label.includes('无牛')) return { tone: 'blue', text: '无', title };
+    return { tone: 'green', text: String(item.niu), title };
+  });
+  const stats: TrendStat[] = [
+    { label: '牛牛', value: beads.filter((bead) => bead.tone === 'red').length, tone: 'red' },
+    { label: '有牛', value: beads.filter((bead) => bead.tone === 'green').length, tone: 'green' },
+    { label: '无牛', value: beads.filter((bead) => bead.tone === 'blue').length, tone: 'blue' },
+  ];
+  return (
+    <TrendBoard
+      title="斗牛"
+      stats={stats}
+      totalLabel="局数"
+      totalValue={history.length}
+      roundLabel="本局"
+      roundValue={round}
+      beads={beads}
+      status={trendStatus(phase)}
+    />
+  );
 }
 
 export function Niuniu({ snapshot, myId, status, balance, onBet, onClear }: Props) {
@@ -296,37 +337,15 @@ export function Niuniu({ snapshot, myId, status, balance, onBet, onClear }: Prop
         </div>
 
         {/* 筹码控制栏 */}
-        <div className="bet-controls">
-          <div className="bet-controls__chips">
-            {PRESET.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`chip-btn ${chipTierClass(value)} ${amount === value ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setAmount(value);
-                }}
-              >
-                <img src={chipArt(value)} alt="" />
-                <span>{formatChipLabel(value)}</span>
-              </button>
-            ))}
-          </div>
-
-          {canBet && betting > 0 && (
-            <button
-              type="button"
-              className="ghost clear-bet-btn"
-              onClick={() => {
-                audio.play('poker_fold');
-                onClear();
-              }}
-            >
-              清空下注
-            </button>
-          )}
-        </div>
+        <LiveBetControls
+          amount={amount}
+          onAmountChange={setAmount}
+          minBet={data.limits.min}
+          balance={balance}
+          canBet={canBet}
+          totalBet={betting}
+          onClearAll={() => onClear()}
+        />
 
         {/* 结果明细 */}
         {data.results.length > 0 && (
@@ -348,22 +367,7 @@ export function Niuniu({ snapshot, myId, status, balance, onBet, onClear }: Prop
 
       {/* 历史走势 */}
       <aside className="history">
-        <div className="history__title">走势</div>
-        <div className="history__legend">
-          <span>局</span>
-          <span>牌型</span>
-          <span>点数</span>
-        </div>
-        <div className="history__list">
-          {data.history.length === 0 && <p className="history__empty">暂无记录</p>}
-          {[...data.history].reverse().map((item) => (
-            <div key={item.round} className="history__row">
-              <span className="history__no">{item.round}</span>
-              <span className="history__banker">{item.label}</span>
-              <span>{item.niu !== null ? `${item.niu}点` : '—'}</span>
-            </div>
-          ))}
-        </div>
+        <NiuniuTrend history={data.history} round={data.round} phase={data.phase} />
       </aside>
     </div>
   );

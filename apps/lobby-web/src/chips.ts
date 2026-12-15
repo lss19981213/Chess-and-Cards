@@ -26,7 +26,7 @@ export function chipTierClass(value: number): string {
 export function chipArt(value: number): string {
   const exact = CHIP_DENOMS.find((denom) => denom === value);
   if (exact) return `${import.meta.env.BASE_URL}assets/chips/chip-${exact}.svg`;
-  // 非标准面额（如自定义下注），取不超过它的最大面额筹码作为图标
+  // 非标准面额，取不超过它的最大面额筹码作为图标
   let fallback: number = CHIP_DENOMS[0];
   for (const denom of CHIP_DENOMS) {
     if (denom <= value) fallback = denom;

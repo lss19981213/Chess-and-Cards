@@ -1,0 +1,266 @@
+/**
+ * 棋类 + 麻将五变体 + 老虎机 手机竖屏皮肤：
+ * - 五子棋保持直接点棋盘落子（不强行加虚拟摇杆或确认落子按钮）；
+ * - 麻将五变体（长沙/四川/广东/国标/红中）放开手牌顶部防裁剪与横向顺滑滚动，增大牌面可点面积。
+ */
+
+/* ---------- 1. 五子棋 ---------- */
+html[data-skin='portrait'] .board--stage {
+  width: min(94vw, calc(100dvh - 260px)) !important;
+  height: min(94vw, calc(100dvh - 260px)) !important;
+  max-width: 100% !important;
+  max-height: calc(100% - 8px) !important;
+}
+
+html[data-skin='portrait'] .stage--gomoku .stage__rail {
+  height: calc(100% - 68px) !important;
+}
+
+/* ---------- 2. 国际象棋 & 中国象棋 ---------- */
+html[data-skin='portrait'] .boardgame {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .boardgame__bar {
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .board-actions-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .btn-board-act,
+html[data-skin='portrait'] .btn-board-mini {
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+}
+
+html[data-skin='portrait'] .xq-stage-wrap {
+  height: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .xq-board-frame {
+  width: min(96vw, calc((100dvh - 220px) * 620 / 696)) !important;
+  max-height: calc(100dvh - 220px) !important;
+}
+
+html[data-skin='portrait'] .boardgame--chess .boardgame__board {
+  width: min(96vw, calc(100dvh - 230px)) !important;
+  max-width: calc(100vw - 16px) !important;
+  aspect-ratio: 1 !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  margin: auto 0 !important;
+}
+
+html[data-skin='portrait'] .boardgame--chess .boardgame__cell {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- 3. 麻将：五变体（长沙 / 四川 / 广东 / 国标 / 红中） ---------- */
+html[data-skin='portrait'] .mj3d-arena {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .mj3d-hud-top {
+  max-width: calc(100% - 12px) !important;
+  flex-wrap: wrap !important;
+  gap: 4px 6px !important;
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .mj3d-perspective-stage {
+  top: 34px !important;
+  right: 0 !important;
+  left: 0 !important;
+  bottom: 43% !important;
+  padding-bottom: 0 !important;
+}
+
+html[data-skin='portrait'] .mj3d-table-surface {
+  width: min(100%, 520px) !important;
+  height: 96% !important;
+  transform: none !important;
+}
+
+html[data-skin='portrait'] .mj3d-bottom-dock {
+  top: 57% !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  padding: 0 4px calc(6px + env(safe-area-inset-bottom)) !important;
+  overflow: visible !important;
+  gap: 4px !important;
+}
+
+html[data-skin='portrait'] .mj3d-advisor-bar {
+  padding: 4px 8px !important;
+  margin: 0 4px !important;
+  font-size: 11px !important;
+  max-height: 52px !important;
+  overflow-y: auto !important;
+  border-radius: 10px !important;
+}
+
+html[data-skin='portrait'] .mj3d-hand-toolbar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 2px 4px !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .mj3d-hand-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .mj3d-tb-btn {
+  flex: 0 0 auto !important;
+  min-height: 30px !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* 核心修复：手牌区不再 overflow:hidden 裁边，上方留出 14px 空间给选中翘起牌，允许左右顺滑手势 */
+html[data-skin='portrait'] .mj3d-my-deck-row {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  padding: 14px 8px 2px !important;
+  justify-content: safe center !important;
+  align-items: flex-end !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .mj3d-my-deck-row::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .mj3d-my-hand {
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  gap: 2px !important;
+}
+
+html[data-skin='portrait'] .mj3d-hand-tile .mahjong-tile__body img {
+  width: 28px !important;
+  height: 40px !important;
+}
+
+html[data-skin='portrait'] .mj3d-action-float {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  max-width: 100% !important;
+  gap: 6px !important;
+  padding: 2px 6px !important;
+}
+
+html[data-skin='portrait'] .mj3d-call-btn {
+  min-width: 58px !important;
+  min-height: 44px !important;
+  height: auto !important;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+}
+
+html[data-skin='portrait'] .mj3d-chow-picker {
+  flex-wrap: wrap !important;
+  max-width: calc(100vw - 16px) !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .mj3d-dingque-card {
+  width: calc(100vw - 24px) !important;
+  max-width: 390px !important;
+  padding: 14px 12px !important;
+}
+
+html[data-skin='portrait'] .mj3d-dingque-choices {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .mj3d-dq-choice {
+  padding: 10px 6px !important;
+  font-size: 12px !important;
+}
+
+/* ---------- 4. 老虎机 ---------- */
+html[data-skin='portrait'] .slots-stage-mask {
+  padding: 0 !important;
+  align-items: stretch !important;
+}
+
+html[data-skin='portrait'] .luxury-slots-cabinet {
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-skin='portrait'] .slots-game .slots-cabinet,
+html[data-skin='portrait'] .slots-reels-stage,
+html[data-skin='portrait'] .slots-reels-frame {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-skin='portrait'] .slots-game .lobby-game__main {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html[data-skin='portrait'] .slots-spin-btn,
+html[data-skin='portrait'] .slots-bet-bar,
+html[data-skin='portrait'] .luxury-slots-cabinet button {
+  min-height: 44px !important;
+}

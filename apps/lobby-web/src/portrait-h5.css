@@ -1,0 +1,732 @@
+/**
+ * 手机 H5 竖屏大厅样式（Grand Royal Obsidian & Liquid Gold 风格）
+ * 分区：
+ *   1. 曜金顶栏 / 游客引导 / 救济条 / 快捷功能横条
+ *   2. 分类胶囊栏 & 3:4 奢华游戏海报网格式卡片
+ *   3. 底部 5 键矢量导航栏（含中央凸起流光入口）
+ *   4. 「我的」VIP 名片、瓷砖快捷功能与分组设置列表
+ */
+
+.h5-lobby {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 42% at 50% -8%, rgba(243, 207, 122, 0.16), transparent 60%),
+    radial-gradient(90% 45% at 100% 22%, rgba(45, 92, 168, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b0f1c 0%, #070a12 100%);
+  color: #f4f7fb;
+  padding-top: env(safe-area-inset-top);
+}
+
+.h5-user,
+.h5-coin,
+.h5-tab,
+.h5-card__desk,
+.h5-dock__item,
+.h5-row,
+.h5-mine__register,
+.h5-quick-pill,
+.h5-tile,
+.h5-logout-btn,
+.h5-relief-bar {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  width: auto;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* ---------- 1. 顶栏与引导条 ---------- */
+
+.h5-top {
+  flex: 0 0 auto;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, rgba(16, 22, 38, 0.92), rgba(10, 14, 24, 0.85));
+  border-bottom: 1px solid rgba(243, 207, 122, 0.22);
+}
+
+.h5-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.h5-user__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.h5-user__name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff6dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-user__lv {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3cf7a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-coin {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 6px 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(243, 207, 122, 0.2), rgba(196, 148, 50, 0.1));
+  border: 1px solid rgba(243, 207, 122, 0.45);
+  color: #fce29c;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(243, 207, 122, 0.14);
+}
+
+.h5-coin.is-low {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+.h5-coin__plus {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #ffe28c, #d59d29);
+  color: #241603;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.h5-guest-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(243, 207, 122, 0.16), rgba(20, 28, 48, 0.9));
+  border: 1px solid rgba(243, 207, 122, 0.35);
+}
+
+.h5-guest-bar__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.h5-guest-bar__info strong {
+  font-size: 12.5px;
+  color: #fde68a;
+}
+
+.h5-guest-bar__info span {
+  font-size: 11px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-guest-bar__btns {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.h5-btn-oauth {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  background: rgba(30, 58, 138, 0.45);
+  color: #dbeafe;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.h5-btn-gold {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(180deg, #ffe391, #d89f2a);
+  color: #231502;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.h5-relief-bar {
+  flex: 0 0 auto;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.25), rgba(245, 158, 11, 0.22));
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #fecaca;
+}
+
+.h5-relief-bar strong {
+  color: #fde68a;
+}
+
+/* 快捷金刚入口条 */
+.h5-quick-strip {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 12px 6px;
+  scrollbar-width: none;
+}
+
+.h5-quick-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-quick-pill {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(25, 33, 52, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.h5-quick-pill.is-stocks {
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.35), rgba(245, 158, 11, 0.22));
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fef3c7;
+}
+
+.h5-quick-pill.is-stocks em {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.h5-quick-pill.is-slots {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.38), rgba(234, 179, 8, 0.2));
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+/* ---------- 2. 分类栏与 3:4 奢华游戏海报 ---------- */
+
+.h5-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 12px 8px;
+  scrollbar-width: none;
+}
+
+.h5-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-tab {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(20, 27, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9aa7be;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+.h5-tab.is-on {
+  background: linear-gradient(135deg, rgba(243, 207, 122, 0.24), rgba(196, 148, 50, 0.12));
+  border-color: rgba(243, 207, 122, 0.65);
+  color: #fff3cf;
+  box-shadow: 0 4px 12px rgba(243, 207, 122, 0.16);
+}
+
+.h5-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 12px calc(18px + env(safe-area-inset-bottom));
+}
+
+.h5-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.h5-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #141a29;
+  border: 1px solid rgba(243, 207, 122, 0.28);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+  transition: transform 0.14s ease;
+}
+
+.h5-card:active {
+  transform: scale(0.975);
+}
+
+.h5-card img,
+.h5-card__fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.h5-card__fallback {
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  background: radial-gradient(circle, #212c46, #111726);
+}
+
+.h5-card__tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.h5-card__tag.is-live {
+  border-color: rgba(243, 207, 122, 0.55);
+  color: #fde68a;
+}
+
+.h5-card__veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 9px 9px;
+  background: linear-gradient(180deg, rgba(6, 9, 16, 0) 0%, rgba(6, 9, 16, 0.72) 52%, rgba(6, 9, 16, 0.94) 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.h5-card__info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.h5-card__info h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-card__info p {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #f3cf7a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-card__desk {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 227, 145, 0.92), rgba(216, 159, 42, 0.92));
+  color: #241602;
+  font-size: 11.5px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.h5-card.is-off {
+  filter: grayscale(0.75) opacity(0.8);
+}
+
+.h5-inline-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 200;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(243, 207, 122, 0.55);
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- 3. 底部 5 键奢华矢量导航栏 ---------- */
+
+.h5-dock {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(58px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: linear-gradient(180deg, rgba(18, 24, 38, 0.98), rgba(10, 14, 24, 0.99));
+  border-top: 1px solid rgba(243, 207, 122, 0.28);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+}
+
+.h5-dock__item {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #8b97ad;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.h5-dock__item.is-on {
+  color: #f6d687;
+  font-weight: 800;
+}
+
+.h5-dock__item.is-on::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 2.5px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, #ffe799, #d49c27);
+}
+
+.h5-dock-center-orb {
+  margin-top: -12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: linear-gradient(145deg, #ffe58f, #ca8a04);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45), 0 0 0 3px #0c101a;
+}
+
+.h5-dock__badge {
+  position: absolute;
+  top: 8px;
+  right: calc(50% - 17px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+/* ---------- 4. 「我的」VIP 名片、瓷砖宫格与设置列表 ---------- */
+
+.h5-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.h5-vip-card {
+  padding: 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(100% 100% at 100% 0%, rgba(243, 207, 122, 0.2), transparent 65%),
+    linear-gradient(145deg, #1b2439, #101625);
+  border: 1px solid rgba(243, 207, 122, 0.38);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h5-vip-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.h5-vip-card__id {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.h5-vip-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.h5-vip-card__name strong {
+  font-size: 17px;
+  color: #fff6dc;
+}
+
+.h5-vip-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(243, 207, 122, 0.2);
+  border: 1px solid rgba(243, 207, 122, 0.45);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.h5-vip-card__id p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.h5-vip-xp-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.h5-vip-xp-head b {
+  color: #f3cf7a;
+}
+
+.h5-vip-xp-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.h5-vip-xp-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+}
+
+.h5-mine-auth-row {
+  display: flex;
+}
+
+.h5-mine__register {
+  height: 44px;
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe7a3, #e0b045);
+  color: #2a1c04;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.h5-mine-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.h5-tile {
+  position: relative;
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: rgba(22, 29, 46, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.h5-tile__emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.h5-tile__badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.h5-mine__group {
+  display: flex;
+  flex-direction: column;
+  background: rgba(21, 27, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.h5-row {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #f4f7fb;
+  font-size: 14.5px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.h5-mine__group .h5-row:last-child {
+  border-bottom: none;
+}
+
+.h5-row__left,
+.h5-row__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.h5-row__ico {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.h5-row__right {
+  color: #8b97ad;
+  font-size: 15px;
+}
+
+.h5-row__right em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: #f3cf7a;
+}
+
+.h5-switch-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8 !important;
+  font-weight: 700;
+}
+
+.h5-switch-pill.is-on {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7 !important;
+}
+
+.h5-row__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+  text-align: center;
+}
+
+.h5-logout-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #fca5a5;
+  font-size: 14px;
+  font-weight: 700;
+}
