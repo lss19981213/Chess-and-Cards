@@ -398,7 +398,7 @@ export function Blackjack({ snapshot, myId, status, balance, onBet, onClear, onA
               ) : (
                 data.dealerCards.map((card, index) => (
                   <span
-                    key={card?.id ?? `hole-${index}`}
+                    key={`${card?.id ?? 'hole'}-${index}`}
                     className={`pcard poker-stage-card ${card && isRedCard(card) ? 'is-red' : ''} ${
                       !card ? 'pcard--back' : ''
                     }`}
@@ -421,8 +421,8 @@ export function Blackjack({ snapshot, myId, status, balance, onBet, onClear, onA
               {data.myCards.length === 0 ? (
                 <span className="muted">下注后立即发牌</span>
               ) : (
-                data.myCards.map((card) => (
-                  <span key={card.id} className={`pcard poker-stage-card ${isRedCard(card) ? 'is-red' : ''}`}>
+                data.myCards.map((card, index) => (
+                  <span key={`${card.id}-${index}`} className={`pcard poker-stage-card ${isRedCard(card) ? 'is-red' : ''}`}>
                     <img src={cardArt(card.id)} alt={cardLabel(card)} draggable={false} />
                   </span>
                 ))

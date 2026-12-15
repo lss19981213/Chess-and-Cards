@@ -92,9 +92,9 @@
 
 .trend-board__body {
   position: relative;
-  flex: 0 0 132px;
-  height: 132px;
-  min-height: 132px;
+  flex: 0 0 151px;
+  height: 151px;
+  min-height: 151px;
   display: flex;
   overflow: hidden;
   border-bottom: 1px solid rgba(214, 176, 92, 0.25);
@@ -157,18 +157,7 @@
 }
 
 .trend-board__rail {
-  list-style: none;
-  margin: 0;
-  width: 28px;
-  flex: 0 0 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  padding: 4px 0;
-  background: rgba(0, 0, 0, 0.28);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: none;
 }
 
 .trend-board__rail li {
@@ -189,41 +178,68 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(214, 176, 92, 0.45) rgba(7, 16, 13, 0.45);
+}
+
+.trend-board__scroller::-webkit-scrollbar {
+  height: 5px;
+}
+
+.trend-board__scroller::-webkit-scrollbar-track {
+  background: rgba(7, 16, 13, 0.45);
+}
+
+.trend-board__scroller::-webkit-scrollbar-thumb {
+  background: rgba(214, 176, 92, 0.48);
+  border-radius: 999px;
 }
 
 .trend-board__grid {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(6, 22px);
-  grid-auto-columns: 22px;
+  grid-template-rows: repeat(6, 24px);
+  grid-auto-columns: 24px;
   width: max-content;
-  min-height: 132px;
+  min-height: 144px;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-size: 24px 24px;
 }
 
 .trend-board__cell {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .trend-bead {
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid currentColor;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   font-style: normal;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
   line-height: 1;
-  background: rgba(8, 20, 16, 0.35);
+  background: rgba(8, 20, 16, 0.45);
+}
+
+.trend-bead__glyph {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1;
+  transform: scale(0.84);
+  transform-origin: center;
 }
 
 .trend-bead.is-red { color: #ff5a5a; }
@@ -241,29 +257,41 @@
 
 .trend-bead b {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  right: -3px;
+  bottom: -3px;
   min-width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #14944a;
   color: #fff;
-  font-size: 8px;
-  line-height: 10px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trend-bead b em {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+  transform: scale(0.65);
+  transform-origin: center;
 }
 
 .trend-board__status {
   position: absolute;
-  inset: 0 0 0 28px;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  color: rgba(236, 242, 236, 0.42);
+  inset: auto 8px 8px auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(4, 12, 9, 0.72);
+  border: 1px solid rgba(246, 231, 178, 0.28);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(246, 231, 178, 0.9);
   pointer-events: none;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 .trend-board__expand-hint {
@@ -304,6 +332,7 @@
 }
 
 .trend-modal-sheet__head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -333,6 +362,7 @@
 }
 
 .trend-modal-sheet__stats {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 8px;
@@ -354,6 +384,7 @@
 .trend-modal-stat.is-green strong { color: #34d399; }
 
 .trend-modal-sheet__board {
+  flex: 0 0 auto;
   border-radius: 10px;
   border: 1px solid rgba(214, 176, 92, 0.45);
   background: #10241c;
@@ -362,21 +393,21 @@
 }
 
 .trend-modal-sheet__board .trend-board__scroller.is-expanded .trend-board__grid {
-  grid-template-rows: repeat(6, 22px) !important;
-  grid-auto-columns: 22px !important;
-  background-size: 22px 22px !important;
-  min-height: 132px !important;
+  grid-template-rows: repeat(6, 24px) !important;
+  grid-auto-columns: 24px !important;
+  background-size: 24px 24px !important;
+  min-height: 144px !important;
 }
 
 .trend-modal-sheet__board .trend-board__cell {
-  width: 22px !important;
-  height: 22px !important;
+  width: 24px !important;
+  height: 24px !important;
 }
 
 .trend-modal-sheet__board .trend-bead {
-  width: 17px !important;
-  height: 17px !important;
-  font-size: 10px !important;
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 12px !important;
 }
 
 .trend-modal-sheet__list {

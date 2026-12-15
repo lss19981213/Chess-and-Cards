@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './trend-board.css';
 
 /** 珠子颜色。红、蓝是对家两边，绿是和、豹子或中间结果。 */
@@ -128,8 +129,12 @@ export function TrendBoard({
               <span key={`${col}-${row}`} className="trend-board__cell">
                 {cell && (
                   <i className={`trend-bead is-${cell.tone}${cell.ties > 0 ? ' has-tie' : ''}`} title={cell.title}>
-                    {cell.text}
-                    {cell.ties > 0 && <b>{cell.ties}</b>}
+                    <span className="trend-bead__glyph">{cell.text}</span>
+                    {cell.ties > 0 && (
+                      <b>
+                        <em>{cell.ties}</em>
+                      </b>
+                    )}
                   </i>
                 )}
               </span>
@@ -213,57 +218,59 @@ export function TrendBoard({
         </div>
       </section>
 
-      {expanded && (
-        <div
-          className="trend-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${title} 完整路单详情`}
-          onClick={() => setExpanded(false)}
-        >
-          <div className="trend-modal-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="trend-modal-sheet__head">
-              <div>
-                <strong>{title} · 完整大路分析</strong>
-                <span>
-                  共 {totalValue} 局 · 第 {roundValue} 局
-                </span>
+      {expanded &&
+        createPortal(
+          <div
+            className="trend-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${title} 完整路单详情`}
+            onClick={() => setExpanded(false)}
+          >
+            <div className="trend-modal-sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="trend-modal-sheet__head">
+                <div>
+                  <strong>{title} · 完整大路分析</strong>
+                  <span>
+                    共 {totalValue} 局 · 第 {roundValue} 局
+                  </span>
+                </div>
+                <button type="button" className="trend-modal-sheet__close" onClick={() => setExpanded(false)}>
+                  ✕
+                </button>
               </div>
-              <button type="button" className="trend-modal-sheet__close" onClick={() => setExpanded(false)}>
-                ✕
-              </button>
+              <div className="trend-modal-sheet__stats">
+                {stats.map((stat) => {
+                  const pct = totalValue > 0 ? Math.round((stat.value / totalValue) * 100) : 0;
+                  return (
+                    <div key={stat.label} className={`trend-modal-stat is-${stat.tone}`}>
+                      <span>{stat.label}</span>
+                      <strong>
+                        {stat.value} 局 ({pct}%)
+                      </strong>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="trend-modal-sheet__board">
+                <div className="trend-board__scroller is-expanded">{renderGrid(16)}</div>
+              </div>
+              <div className="trend-modal-sheet__list">
+                {detailRows.length === 0 ? (
+                  <p className="history__empty">暂无历史开奖记录</p>
+                ) : (
+                  detailRows.map((row, idx) => (
+                    <div key={idx} className="trend-detail-row">
+                      <span className={`trend-detail-dot is-${row.tone}`}>{row.text}</span>
+                      <span className="trend-detail-text">{row.title || row.text}</span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="trend-modal-sheet__stats">
-              {stats.map((stat) => {
-                const pct = totalValue > 0 ? Math.round((stat.value / totalValue) * 100) : 0;
-                return (
-                  <div key={stat.label} className={`trend-modal-stat is-${stat.tone}`}>
-                    <span>{stat.label}</span>
-                    <strong>
-                      {stat.value} 局 ({pct}%)
-                    </strong>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="trend-modal-sheet__board">
-              <div className="trend-board__scroller is-expanded">{renderGrid(16)}</div>
-            </div>
-            <div className="trend-modal-sheet__list">
-              {detailRows.length === 0 ? (
-                <p className="history__empty">暂无历史开奖记录</p>
-              ) : (
-                detailRows.map((row, idx) => (
-                  <div key={idx} className="trend-detail-row">
-                    <span className={`trend-detail-dot is-${row.tone}`}>{row.text}</span>
-                    <span className="trend-detail-text">{row.title || row.text}</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
