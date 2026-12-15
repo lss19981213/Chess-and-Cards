@@ -116,15 +116,27 @@ class AudioEngine {
       };
       unlockEvents.forEach((evt) => window.addEventListener(evt, onUserGesture, { passive: true }));
 
-      // 页面隐藏/卸载时停止播放，避免后台持续出声与音频节点常驻
+      // 页面隐藏/卸载时彻底释放音频与挂起 AudioContext，避免浏览器/内嵌 WebView 切换销毁标签时残留音频状态事件
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          this.stopMusic();
-        } else if (this.prefs.music) {
+          this.teardownPlayback();
+        } else if (this.prefs.music && !this.inGame && this.unlocked) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            void this.ctx.resume().catch(() => {});
+          }
           this.startMusic();
         }
       });
-      window.addEventListener('pagehide', () => this.stopMusic());
+      window.addEventListener('pagehide', () => this.teardownPlayback());
+      window.addEventListener('beforeunload', () => this.teardownPlayback());
+    }
+  }
+
+  /** 页面挂起/退出时安全停播并释放 WebAudio/Media 状态 */
+  private teardownPlayback(): void {
+    this.stopMusic();
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
     }
   }
 
@@ -772,6 +784,8 @@ class AudioEngine {
     if (this.el) {
       try {
         this.el.pause();
+        this.el.removeAttribute('src');
+        this.el.load();
       } catch {
         /* 忽略 */
       }

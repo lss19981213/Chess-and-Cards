@@ -263,9 +263,15 @@ html[data-skin='portrait'] .dt-zones-wrap {
 
 html[data-skin='portrait'] .dt-zones-primary {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 6px !important;
 }
+
+/* 龙(1) 虎(4->order2) 并排首行，和(2->order3) 同花和(3->order4) 齐整次行 */
+html[data-skin='portrait'] .dt-zones-primary > :nth-child(1) { order: 1 !important; }
+html[data-skin='portrait'] .dt-zones-primary > :nth-child(4) { order: 2 !important; }
+html[data-skin='portrait'] .dt-zones-primary > :nth-child(2) { order: 3 !important; }
+html[data-skin='portrait'] .dt-zones-primary > :nth-child(3) { order: 4 !important; }
 
 html[data-skin='portrait'] .dt-zones-side {
   display: grid !important;
@@ -303,13 +309,26 @@ html[data-skin='portrait'] .dt-zone__bet {
 
 /* ---------- 6. 百家乐 ---------- */
 html[data-skin='portrait'] .bac-table {
-  padding: 8px !important;
-  gap: 8px !important;
+  padding: 8px 6px !important;
+  gap: 6px !important;
   border-radius: 14px !important;
 }
 
 html[data-skin='portrait'] .bac-side {
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+  overflow: hidden !important;
   gap: 4px !important;
+}
+
+html[data-skin='portrait'] .bac-hand__cards {
+  gap: 4px !important;
+  justify-content: center !important;
+}
+
+html[data-skin='portrait'] .bac-hand .pcard {
+  width: 38px !important;
+  height: 54px !important;
 }
 
 html[data-skin='portrait'] .bac-side__label {
@@ -376,21 +395,25 @@ html[data-skin='portrait'] .door__bet {
 
 /* ---------- 8. 骰宝 ---------- */
 html[data-skin='portrait'] .dice-stage {
-  padding: 8px 10px !important;
-  gap: 6px !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
   border-radius: 14px !important;
 }
 
+html[data-skin='portrait'] .dice-cup-shaker {
+  padding: 6px 10px !important;
+}
+
 html[data-skin='portrait'] .dice-3d-die {
-  width: 36px !important;
-  height: 36px !important;
-  font-size: 18px !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 17px !important;
 }
 
 html[data-skin='portrait'] .dice-zones {
   display: grid !important;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  gap: 6px !important;
+  gap: 5px !important;
 }
 
 html[data-skin='portrait'] .dice-zones > .dice-zone:nth-child(-n + 2) {
@@ -403,37 +426,38 @@ html[data-skin='portrait'] .dice-zones > .dice-zone:nth-child(n + 3) {
 
 html[data-skin='portrait'] .dice-zone {
   height: auto !important;
-  min-height: 62px !important;
-  padding: 7px 6px !important;
-  gap: 2px !important;
+  min-height: 52px !important;
+  padding: 5px 4px !important;
+  gap: 1px !important;
 }
 
 html[data-skin='portrait'] .dice-zone__label {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 html[data-skin='portrait'] .dice-zone__odds,
 html[data-skin='portrait'] .dice-zone__pool,
 html[data-skin='portrait'] .dice-zone__bet {
-  font-size: 11px !important;
+  font-size: 10.5px !important;
 }
 
 html[data-skin='portrait'] .dice-sums {
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 4px !important;
+  margin-bottom: 4px !important;
 }
 
 html[data-skin='portrait'] .dice-sum {
   height: auto !important;
-  min-height: 46px !important;
-  padding: 4px 2px !important;
+  min-height: 40px !important;
+  padding: 3px 2px !important;
   gap: 1px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
 }
 
 html[data-skin='portrait'] .dice-sum span {
@@ -450,6 +474,9 @@ html[data-skin='portrait'] .dice-sum__mybet {
 
 /* ---------- 9. 百人牛牛 ---------- */
 html[data-skin='portrait'] .niuniu-banker-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   padding: 6px 8px !important;
 }
 
@@ -461,8 +488,8 @@ html[data-skin='portrait'] .niuniu-cards-row--pro {
 }
 
 html[data-skin='portrait'] .niuniu-cards-row--pro .poker-stage-card {
-  width: 36px !important;
-  height: 50px !important;
+  width: 34px !important;
+  height: 48px !important;
 }
 
 html[data-skin='portrait'] .niuniu-doors--luxury {
@@ -625,9 +652,9 @@ html[data-skin='portrait'] .bet-controls__chips {
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
-  overflow-y: hidden !important;
+  overflow-y: visible !important;
   gap: 8px !important;
-  padding: 4px 2px 2px !important;
+  padding: 5px 4px 4px !important;
   margin: 0 !important;
   scrollbar-width: none !important;
   -webkit-overflow-scrolling: touch !important;
@@ -638,35 +665,50 @@ html[data-skin='portrait'] .bet-controls__chips::-webkit-scrollbar {
 }
 
 html[data-skin='portrait'] .bet-controls__chips > .chip-btn {
-  flex: 0 0 48px !important;
-  width: 48px !important;
-  min-width: 48px !important;
-  height: 48px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
+  flex: 0 0 46px !important;
+  width: 46px !important;
+  min-width: 46px !important;
+  height: auto !important;
+  min-height: 56px !important;
+  padding: 2px 0 !important;
+  border-radius: 12px !important;
   position: relative !important;
   display: inline-flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: center !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 html[data-skin='portrait'] .bet-controls__chips > .chip-btn.is-active {
-  transform: translateY(-3px) scale(1.08) !important;
-  box-shadow: 0 0 0 2px #fde68a, 0 6px 14px rgba(212, 175, 55, 0.45) !important;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 html[data-skin='portrait'] .chip-btn img {
-  width: 42px !important;
-  height: 42px !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+html[data-skin='portrait'] .bet-controls__chips > .chip-btn.is-active img {
+  transform: translateY(-2px) scale(1.08) !important;
+  box-shadow: 0 0 0 2px #fde68a, 0 4px 12px rgba(212, 175, 55, 0.55) !important;
 }
 
 html[data-skin='portrait'] .chip-btn span {
+  position: static !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 9px !important;
+  font-size: 9.5px !important;
   font-weight: 800 !important;
+  line-height: 1.1 !important;
+  margin-top: 1px !important;
 }
 
 html[data-skin='portrait'] .bet-controls__extras {

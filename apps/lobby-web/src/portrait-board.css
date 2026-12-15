@@ -100,10 +100,10 @@ html[data-skin='portrait'] .mj3d-hud-top {
 }
 
 html[data-skin='portrait'] .mj3d-perspective-stage {
-  top: 34px !important;
+  top: 32px !important;
   right: 0 !important;
   left: 0 !important;
-  bottom: 43% !important;
+  bottom: 49% !important;
   padding-bottom: 0 !important;
 }
 
@@ -113,11 +113,21 @@ html[data-skin='portrait'] .mj3d-table-surface {
   transform: none !important;
 }
 
+html[data-skin='portrait'] .mj3d-avatar-card--bottom {
+  left: 8px !important;
+  bottom: 29% !important;
+  transform: scale(0.84) !important;
+  transform-origin: left bottom !important;
+  z-index: 12 !important;
+}
+
 html[data-skin='portrait'] .mj3d-bottom-dock {
-  top: 57% !important;
+  top: auto !important;
   bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
+  height: auto !important;
+  max-height: 46% !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-end !important;
@@ -130,7 +140,8 @@ html[data-skin='portrait'] .mj3d-advisor-bar {
   padding: 4px 8px !important;
   margin: 0 4px !important;
   font-size: 11px !important;
-  max-height: 52px !important;
+  line-height: 1.35 !important;
+  max-height: 76px !important;
   overflow-y: auto !important;
   border-radius: 10px !important;
 }
@@ -158,14 +169,15 @@ html[data-skin='portrait'] .mj3d-tb-btn {
   white-space: nowrap !important;
 }
 
-/* 核心修复：手牌区不再 overflow:hidden 裁边，上方留出 14px 空间给选中翘起牌，允许左右顺滑手势 */
+/* 核心修复：手牌区不再 overflow:hidden 裁边，上方留出 20px 空间给选中翘起牌，允许左右顺滑手势 */
 html[data-skin='portrait'] .mj3d-my-deck-row {
   width: 100% !important;
   max-width: 100% !important;
+  min-height: 68px !important;
   overflow-x: auto !important;
   overflow-y: visible !important;
-  padding: 14px 8px 2px !important;
-  justify-content: safe center !important;
+  padding: 20px 10px 4px !important;
+  justify-content: flex-start !important;
   align-items: flex-end !important;
   gap: 6px !important;
   box-sizing: border-box !important;
@@ -179,6 +191,7 @@ html[data-skin='portrait'] .mj3d-my-deck-row::-webkit-scrollbar {
 
 html[data-skin='portrait'] .mj3d-my-hand {
   flex: 0 0 auto !important;
+  margin: 0 auto !important;
   max-width: none !important;
   overflow: visible !important;
   justify-content: flex-start !important;
@@ -187,8 +200,8 @@ html[data-skin='portrait'] .mj3d-my-hand {
 }
 
 html[data-skin='portrait'] .mj3d-hand-tile .mahjong-tile__body img {
-  width: 28px !important;
-  height: 40px !important;
+  width: 25px !important;
+  height: 36px !important;
 }
 
 html[data-skin='portrait'] .mj3d-action-float {
@@ -244,7 +257,54 @@ html[data-skin='portrait'] .luxury-slots-cabinet {
   height: 100dvh !important;
   max-height: 100dvh !important;
   border-radius: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html[data-skin='portrait'] .slots-marquee-header {
+  padding: 8px 10px !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+
+html[data-skin='portrait'] .slots-marquee-lights,
+html[data-skin='portrait'] .slots-bulb-strip {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .slots-jackpot-board {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html[data-skin='portrait'] .jackpot-neon-title {
+  font-size: 9.5px !important;
+  white-space: nowrap !important;
   overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-skin='portrait'] .jackpot-counter-digits {
+  font-size: 18px !important;
+}
+
+html[data-skin='portrait'] .slots-header-actions {
+  flex: 0 0 auto !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .slots-paytable-btn {
+  padding: 5px 9px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .slots-close-btn {
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0 !important;
 }
 
 html[data-skin='portrait'] .slots-game .slots-cabinet,
@@ -252,6 +312,67 @@ html[data-skin='portrait'] .slots-reels-stage,
 html[data-skin='portrait'] .slots-reels-frame {
   width: 100% !important;
   max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html[data-skin='portrait'] .slots-reels-stage {
+  padding: 10px 8px !important;
+}
+
+html[data-skin='portrait'] .slots-reels-frame {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 6px !important;
+}
+
+html[data-skin='portrait'] .slots-reel-column {
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+
+html[data-skin='portrait'] .slots-symbol-cell {
+  padding: 6px 2px !important;
+  min-width: 0 !important;
+}
+
+html[data-skin='portrait'] .symbol-icon {
+  font-size: 22px !important;
+}
+
+html[data-skin='portrait'] .symbol-name {
+  font-size: 9.5px !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-skin='portrait'] .slots-status-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 8px !important;
+}
+
+html[data-skin='portrait'] .status-metric {
+  flex-direction: column !important;
+  gap: 2px !important;
+  font-size: 10px !important;
+  text-align: center !important;
+}
+
+html[data-skin='portrait'] .slots-control-dashboard {
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom)) !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .btn-slots-spin {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 10px 16px !important;
+  min-height: 48px !important;
+  white-space: normal !important;
 }
 
 html[data-skin='portrait'] .slots-game .lobby-game__main {
@@ -259,8 +380,7 @@ html[data-skin='portrait'] .slots-game .lobby-game__main {
   flex-direction: column !important;
 }
 
-html[data-skin='portrait'] .slots-spin-btn,
 html[data-skin='portrait'] .slots-bet-bar,
 html[data-skin='portrait'] .luxury-slots-cabinet button {
-  min-height: 44px !important;
+  min-height: 36px !important;
 }

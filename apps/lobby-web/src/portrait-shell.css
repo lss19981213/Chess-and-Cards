@@ -599,20 +599,32 @@ html[data-skin='portrait'] .room-players-drawer {
 }
 
 html[data-skin='portrait'] .spectator-hud-bar {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  width: 100% !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
+  position: fixed !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: none !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   gap: 8px !important;
-  z-index: 30 !important;
+  padding: 7px 10px !important;
+  z-index: 260 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-skin='portrait'] .spectator-hud-bar__text span {
+  display: none !important;
 }
 
 html[data-skin='portrait'] .btn-spectator-sitdown,
 html[data-skin='portrait'] .btn-spectator-cancel {
-  min-height: 44px !important;
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
 }
 
 /* 牌局里重复的荷官条让给房间细条，把高度留给牌面 */
@@ -662,6 +674,17 @@ html[data-skin='portrait'] .settle-bubble-viewport {
   transform: none !important;
   width: auto !important;
   max-width: none !important;
+  z-index: 275 !important;
+}
+
+html[data-skin='portrait'] .room:has(.spectator-hud-bar) .stage__bottom,
+html[data-skin='portrait'] .room:has(.spectator-hud-bar) .showdown,
+html[data-skin='portrait'] .room:has(.spectator-hud-bar) .boardgame {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+}
+
+html[data-skin='portrait'] .room:has(.spectator-hud-bar) .settle-bubble-viewport {
+  bottom: calc(64px + env(safe-area-inset-bottom)) !important;
 }
 
 html[data-skin='portrait'] .stock-modal-backdrop {
@@ -727,64 +750,71 @@ html[data-skin='portrait'] .gfa-btn {
   min-height: 26px !important;
 }
 
-/* ---------- 房间顶栏：释放宽度，只留筹码、聊天与汉堡菜单 ---------- */
+/* ---------- 房间顶栏：释放宽度，单行展示标题、倒计时、筹码、聊天与菜单 ---------- */
 html[data-skin='portrait'] .room-topbar {
   position: relative !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
   padding: calc(4px + env(safe-area-inset-top)) 8px 4px !important;
   min-height: 44px !important;
-  gap: 6px !important;
+  gap: 5px !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left {
   flex: 1 1 auto !important;
   min-width: 0 !important;
-  gap: 6px !important;
+  gap: 5px !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left .luxury-back-btn {
-  width: 34px !important;
-  min-width: 34px !important;
-  height: 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 30px !important;
   padding: 0 !important;
   justify-content: center !important;
   border-radius: 999px !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left .room-info-pill {
-  padding: 4px 10px !important;
+  padding: 3px 8px !important;
   min-width: 0 !important;
-  max-width: 140px !important;
+  max-width: 96px !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left .room-info-pill strong {
-  font-size: 13px !important;
+  font-size: 12px !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
+html[data-skin='portrait'] .room-topbar__left .room-info-pill > span {
+  display: none !important;
+}
+
 html[data-skin='portrait'] .room-topbar__center:not(:empty) {
   display: flex !important;
-  position: fixed !important;
-  top: calc(48px + env(safe-area-inset-top)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  z-index: 260 !important;
-  pointer-events: none !important;
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  z-index: 2 !important;
+  pointer-events: auto !important;
 }
 
 html[data-skin='portrait'] .turn-countdown-pill {
-  padding: 3px 10px !important;
-  font-size: 11px !important;
+  padding: 2px 6px !important;
+  font-size: 10px !important;
   border-radius: 999px !important;
-  backdrop-filter: blur(8px) !important;
+  white-space: nowrap !important;
 }
 
 html[data-skin='portrait'] .room-topbar__right {
   flex: 0 0 auto !important;
   max-width: none !important;
   overflow: visible !important;
-  gap: 6px !important;
+  gap: 4px !important;
   justify-content: flex-end !important;
 }
 
@@ -793,25 +823,25 @@ html[data-skin='portrait'] .room-topbar__right > :not(.room-wallet-badge):not(.r
 }
 
 html[data-skin='portrait'] .room-wallet-badge {
-  height: 32px !important;
-  padding: 0 10px !important;
-  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  gap: 4px !important;
   border-radius: 999px !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   order: -1 !important;
 }
 
 html[data-skin='portrait'] .room-mobile-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 4px !important;
 }
 
 html[data-skin='portrait'] .room-mobile-icon-btn {
   position: relative !important;
-  width: 34px !important;
-  min-width: 34px !important;
-  height: 32px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
   padding: 0 !important;
   border-radius: 999px !important;
   border: 1px solid rgba(212, 175, 55, 0.4) !important;
@@ -820,7 +850,7 @@ html[data-skin='portrait'] .room-mobile-icon-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 15px !important;
+  font-size: 14px !important;
   cursor: pointer !important;
 }
 
@@ -1082,8 +1112,31 @@ html[data-skin='portrait'] .stock-modal-header {
   gap: 8px !important;
 }
 
+html[data-skin='portrait'] .stock-modal-header {
+  padding: 10px 12px !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
 html[data-skin='portrait'] .stock-modal-title {
-  font-size: 15px !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+
+html[data-skin='portrait'] .stock-header-tools {
+  flex-shrink: 0 !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .stock-refresh-btn,
+html[data-skin='portrait'] .stock-close-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-skin='portrait'] .stock-refresh-btn {
+  padding: 5px 8px !important;
+  font-size: 11px !important;
 }
 
 html[data-skin='portrait'] .stock-modal-subtitle {
@@ -1209,6 +1262,15 @@ html[data-skin='portrait'] .player-card-modal {
   border-radius: 16px !important;
 }
 
+html[data-skin='portrait'] .modal__head button.ghost,
+html[data-skin='portrait'] .avatar-frame-modal__head button.ghost,
+html[data-skin='portrait'] .wardrobe-modal-head button.ghost {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+
 html[data-skin='portrait'] .avatar-frame-body {
   display: flex !important;
   flex-direction: column !important;
@@ -1219,6 +1281,51 @@ html[data-skin='portrait'] .avatar-frame-preview-panel {
   width: 100% !important;
 }
 
+html[data-skin='portrait'] .frame-rarity-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 4px !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .frame-rarity-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .rarity-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+}
+
+html[data-skin='portrait'] .frame-items-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .dealer-affection-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 10px !important;
+}
+
+html[data-skin='portrait'] .affection-text-row {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .wardrobe-content-skin {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
 html[data-skin='portrait'] .skin-selector-list {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1226,7 +1333,9 @@ html[data-skin='portrait'] .skin-selector-list {
 }
 
 html[data-skin='portrait'] .skin-preview-stage {
-  max-height: 210px !important;
+  width: 100% !important;
+  min-height: 190px !important;
+  max-height: 220px !important;
 }
 
 html[data-skin='portrait'] .feedback-row-2,

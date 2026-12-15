@@ -22,9 +22,62 @@ html[data-skin='portrait'] .stage__rail {
   margin: 4px auto 0 !important;
   border-radius: 22px !important;
   padding: 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .portrait-opponents-rail {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  justify-content: safe center !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 2px 2px 0 !important;
+  scrollbar-width: none !important;
+  z-index: 6 !important;
+}
+
+html[data-skin='portrait'] .portrait-opponents-rail::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-skin='portrait'] .portrait-seat-slot {
+  flex: 0 0 auto !important;
+  min-width: 96px !important;
+  max-width: 146px !important;
+}
+
+html[data-skin='portrait'] .portrait-seat-slot .seat--luxury {
+  width: 100% !important;
+  max-width: 100% !important;
+  transform: none !important;
+  padding: 4px 7px !important;
+  gap: 5px !important;
+  border-radius: 12px !important;
+}
+
+html[data-skin='portrait'] .portrait-seat-slot .seat__avatar-box {
+  transform: scale(0.76) !important;
+  transform-origin: center !important;
+  margin: -5px -4px -5px -5px !important;
+}
+
+html[data-skin='portrait'] .portrait-seat-slot .seat__nickname {
+  font-size: 11px !important;
+}
+
+html[data-skin='portrait'] .portrait-seat-slot .seat__meta {
+  font-size: 10px !important;
 }
 
 html[data-skin='portrait'] .stage__felt {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  position: relative !important;
   border-radius: 18px !important;
 }
 
@@ -208,7 +261,17 @@ html[data-skin='portrait'] .texas-streets {
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
   max-width: 100% !important;
-  gap: 5px !important;
+  gap: 6px !important;
+  padding: 2px 0 !important;
+  scrollbar-width: none !important;
+}
+
+html[data-skin='portrait'] .texas-street {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
 }
 
 html[data-skin='portrait'] .texas-board-card {
@@ -322,6 +385,8 @@ html[data-skin='portrait'] .showdown__bar--pro {
 
 html[data-skin='portrait'] .showdown__seats,
 html[data-skin='portrait'] .showdown-seats {
+  flex: 0 0 auto !important;
+  min-height: 122px !important;
   display: flex !important;
   flex-wrap: nowrap !important;
   overflow-x: auto !important;

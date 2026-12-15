@@ -435,7 +435,7 @@ export function LobbyMobile({
           </section>
         ) : (
           <div className="h5-grid">
-            {games.map((game) => {
+            {games.map((game, index) => {
               const joinable = isGameJoinable(game);
               const art = GAME_ART[game.gameId];
               const maint = gameStatusBadge(game);
@@ -471,7 +471,7 @@ export function LobbyMobile({
                   }}
                 >
                   {art ? (
-                    <img src={art} alt={game.name} draggable={false} loading="lazy" />
+                    <img src={art} alt={game.name} draggable={false} loading={index < 4 ? 'eager' : 'lazy'} />
                   ) : (
                     <span className="h5-card__fallback">{game.icon}</span>
                   )}

@@ -121,10 +121,24 @@ html[data-skin='portrait'] .rules-nav-panel {
 }
 
 /* ---------- 2. 选台大厅（GameRooms）：压缩海报卡，桌台直接首屏露脸 ---------- */
+html[data-skin='portrait'] .rooms-topbar {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .rooms-title-bar {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
 html[data-skin='portrait'] .rooms-top-actions {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 6px !important;
+  flex: 1 0 100% !important;
   width: 100% !important;
 }
 
@@ -138,8 +152,8 @@ html[data-skin='portrait'] .rooms-poster-card {
   width: 100% !important;
   flex: 0 0 auto !important;
   height: auto !important;
-  min-height: 92px !important;
-  max-height: 124px !important;
+  min-height: 0 !important;
+  max-height: none !important;
   padding: 10px 12px !important;
   border-radius: 14px !important;
   overflow: hidden !important;
@@ -147,15 +161,20 @@ html[data-skin='portrait'] .rooms-poster-card {
 
 html[data-skin='portrait'] .rooms-poster-card .poster-card__content {
   display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
   gap: 8px !important;
+}
+
+html[data-skin='portrait'] .rooms-poster-card .poster-tag,
+html[data-skin='portrait'] .rooms-poster-card p {
+  display: none !important;
 }
 
 html[data-skin='portrait'] .rooms-poster-card .poster-stats {
   display: flex !important;
-  gap: 10px !important;
+  gap: 12px !important;
 }
 
 html[data-skin='portrait'] .rooms-tier-config {
@@ -325,11 +344,37 @@ html[data-skin='portrait'] .rank-balance-col {
   margin-left: auto !important;
 }
 
-/* ---------- 4. 个人中心 / 任务 / 按钮触摸目标兜底 ---------- */
+/* ---------- 4. 个人中心 / 任务中心 / 按钮触摸目标兜底 ---------- */
 html[data-skin='portrait'] .profile-stats-row {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 8px !important;
+}
+
+html[data-skin='portrait'] .task-row-card {
+  gap: 8px !important;
+  align-items: center !important;
+  padding: 10px !important;
+}
+
+html[data-skin='portrait'] .task-row__left {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html[data-skin='portrait'] .task-row__right {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .btn-claim {
+  white-space: nowrap !important;
+  min-width: 74px !important;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
 }
 
 html[data-skin='portrait'] .level-milestones-row {

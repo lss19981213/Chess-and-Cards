@@ -171,6 +171,8 @@ export function stopDealerSpeech(): void {
     try {
       fallbackAudio.pause();
       fallbackAudio.currentTime = 0;
+      fallbackAudio.removeAttribute('src');
+      fallbackAudio.load();
     } catch {
       /* ignore */
     }
@@ -184,6 +186,11 @@ export function stopDealerSpeech(): void {
     }
   }
   activeUtterance = null;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => stopDealerSpeech());
+  window.addEventListener('beforeunload', () => stopDealerSpeech());
 }
 
 function playDecodedBuffer(
