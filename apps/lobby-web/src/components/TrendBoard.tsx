@@ -143,8 +143,34 @@ export function TrendBoard({
   return (
     <>
       <section className="trend-board" aria-label={`${title}走势`}>
-        <header className="trend-board__head" onClick={() => setExpanded(true)} role="button" tabIndex={0}>
-          <strong className="trend-board__name">{title}</strong>
+        <header
+          className="trend-board__head"
+          onClick={() => setExpanded(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setExpanded(true);
+            }
+          }}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="trend-board__head-top">
+            <strong className="trend-board__name">{title}</strong>
+            <div className="trend-board__meta">
+              <span>
+                {totalLabel}
+                <b>{totalValue}</b>
+              </span>
+              <span>
+                {roundLabel}
+                <b>{roundValue}</b>
+              </span>
+            </div>
+            <span className="trend-board__expand-hint" title="点击放大查看全路与近局明细">
+              ⤢ 详情
+            </span>
+          </div>
           <div className="trend-board__stats">
             {stats.map((stat) => (
               <span key={stat.label} className={`trend-stat is-${stat.tone}`}>
@@ -153,19 +179,6 @@ export function TrendBoard({
               </span>
             ))}
           </div>
-          <div className="trend-board__meta">
-            <span>
-              {totalLabel}
-              <b>{totalValue}</b>
-            </span>
-            <span>
-              {roundLabel}
-              <b>{roundValue}</b>
-            </span>
-          </div>
-          <span className="trend-board__expand-hint" title="点击放大查看全路与近局明细">
-            ⤢ 详情
-          </span>
         </header>
         <div className="trend-board__body">
           <ol className="trend-board__rail" aria-hidden>
@@ -179,6 +192,24 @@ export function TrendBoard({
             {renderGrid(columnCount)}
           </div>
           {status && <div className="trend-board__status">{status}</div>}
+        </div>
+        <div className="trend-board__desktop-list" aria-label="近期开奖明细">
+          <div className="trend-board__desktop-list-head">
+            <span>近期开奖记录</span>
+            <small>{detailRows.length} 局</small>
+          </div>
+          <div className="trend-board__desktop-rows">
+            {detailRows.length === 0 ? (
+              <div className="trend-board__desktop-empty">等待本轮开奖结果…</div>
+            ) : (
+              detailRows.slice(0, 14).map((row, idx) => (
+                <div key={idx} className="trend-board__desktop-row">
+                  <i className={`trend-detail-dot is-${row.tone}`}>{row.text.slice(0, 1)}</i>
+                  <span>{row.title || row.text}</span>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </section>
 

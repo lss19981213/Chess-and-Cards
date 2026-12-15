@@ -58,6 +58,7 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
   // 倒计时与刷新状态
   const [countdown, setCountdown] = useState<number>(4);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [chartResizeTick, setChartResizeTick] = useState<number>(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const showToast = (msg: string) => {
@@ -209,6 +210,17 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
     return definitions.filter((d) => d.category === categoryFilter);
   }, [definitions, categoryFilter]);
 
+  // 监听行情画布容器尺寸变化（切换横竖屏、切回行情页签或窗口缩放后立即重绘）
+  useEffect(() => {
+    const parent = canvasRef.current?.parentElement;
+    if (!parent || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      setChartResizeTick((t) => t + 1);
+    });
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [activeTab]);
+
   // 绘制专业走势图 (分时曲线图 或 蜡烛图 K 线)
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -219,19 +231,29 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    if (rect.width <= 0 || rect.height <= 0) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
     ctx.scale(dpr, dpr);
 
     const w = rect.width;
     const h = rect.height;
+    const padLeft = 58;
+    const padRight = 14;
+    const chartW = Math.max(20, w - padLeft - padRight);
 
     // 清空背景
     ctx.clearRect(0, 0, w, h);
 
     if (chartPeriod === 'trend') {
       // ---------- 绘制分时图 ----------
-      if (trends.length === 0) return;
+      if (trends.length === 0) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('正在接入分时行情数据…', w / 2, h / 2);
+        return;
+      }
 
       const yClose = currentQuote.yesterdayClose || currentQuote.todayOpen || 100;
       const prices = trends.map((t) => t.price);
@@ -240,25 +262,26 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       const range = Math.max(maxP - minP, yClose * 0.02);
 
       const getY = (val: number) => {
-        return h - 30 - ((val - minP) / range) * (h - 50);
+        return h - 30 - ((val - minP) / range) * (h - 54);
       };
 
-      // 绘制昨收基准参考线
+      // 绘制昨收基准参考线与高/中/低价刻度
       const zeroY = getY(yClose);
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(40, zeroY);
-      ctx.lineTo(w - 10, zeroY);
+      ctx.moveTo(padLeft, zeroY);
+      ctx.lineTo(w - padRight, zeroY);
       ctx.stroke();
 
-      // 标注昨收价
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '9.5px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(yClose.toFixed(2), 35, zeroY + 3);
+      ctx.fillText(maxP.toFixed(2), padLeft - 6, 28);
+      ctx.fillText(yClose.toFixed(2), padLeft - 6, Math.max(40, Math.min(h - 34, zeroY + 3)));
+      ctx.fillText(minP.toFixed(2), padLeft - 6, h - 26);
       ctx.restore();
 
       // 绘制分时折线与下方向渐变填充
@@ -266,25 +289,37 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       const lineColor = isUp ? '#ff4d4f' : '#52c41a';
       const gradColor = isUp ? 'rgba(255, 77, 79, 0.25)' : 'rgba(82, 196, 26, 0.25)';
 
-      const stepX = (w - 55) / Math.max(1, trends.length - 1);
+      const stepX = trends.length > 1 ? chartW / (trends.length - 1) : chartW;
+      const getX = (i: number) => (trends.length === 1 ? w - padRight : padLeft + i * stepX);
 
       ctx.save();
       ctx.beginPath();
-      trends.forEach((t, i) => {
-        const x = 45 + i * stepX;
-        const y = getY(t.price);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
+      if (trends.length === 1) {
+        const y0 = getY(trends[0]!.price);
+        ctx.moveTo(padLeft, y0);
+        ctx.lineTo(w - padRight, y0);
+      } else {
+        trends.forEach((t, i) => {
+          const x = getX(i);
+          const y = getY(t.price);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+      }
 
       // 渐变填充背景
       const fillPath = new Path2D();
-      fillPath.moveTo(45, getY(trends[0]!.price));
-      trends.forEach((t, i) => {
-        fillPath.lineTo(45 + i * stepX, getY(t.price));
-      });
-      fillPath.lineTo(45 + (trends.length - 1) * stepX, h - 25);
-      fillPath.lineTo(45, h - 25);
+      fillPath.moveTo(padLeft, getY(trends[0]!.price));
+      if (trends.length === 1) {
+        fillPath.lineTo(w - padRight, getY(trends[0]!.price));
+        fillPath.lineTo(w - padRight, h - 25);
+      } else {
+        trends.forEach((t, i) => {
+          fillPath.lineTo(getX(i), getY(t.price));
+        });
+        fillPath.lineTo(getX(trends.length - 1), h - 25);
+      }
+      fillPath.lineTo(padLeft, h - 25);
       fillPath.closePath();
 
       const gradient = ctx.createLinearGradient(0, 0, 0, h);
@@ -299,7 +334,7 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       ctx.stroke();
 
       // 最后一个点绘制脉冲高亮呼吸圆
-      const lastX = 45 + (trends.length - 1) * stepX;
+      const lastX = getX(trends.length - 1);
       const lastY = getY(trends[trends.length - 1]!.price);
 
       ctx.fillStyle = lineColor;
@@ -314,14 +349,14 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       ctx.stroke();
 
       // 绘制底部时间刻度
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.font = '9px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('09:30', 45, h - 8);
+      ctx.fillText('09:30', padLeft, h - 8);
       ctx.textAlign = 'center';
-      ctx.fillText('11:30 / 13:00', w / 2, h - 8);
+      ctx.fillText('11:30 / 13:00', padLeft + chartW / 2, h - 8);
       ctx.textAlign = 'right';
-      ctx.fillText('15:00', w - 12, h - 8);
+      ctx.fillText('15:00', w - padRight, h - 8);
 
       // 若持有当前标的，在分时图叠加金色虚线持仓成本线
       if (anyHoldingForSymbol && anyHoldingForSymbol.avgCost > 0) {
@@ -332,15 +367,15 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
           ctx.setLineDash([6, 4]);
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.moveTo(45, costY);
-          ctx.lineTo(w - 10, costY);
+          ctx.moveTo(padLeft, costY);
+          ctx.lineTo(w - padRight, costY);
           ctx.stroke();
           ctx.fillStyle = '#fbbf24';
           ctx.font = '10px sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(
             `${anyHoldingForSymbol.side === 'short' ? '开空均价' : '持仓成本'} ${anyHoldingForSymbol.avgCost.toFixed(2)}`,
-            50,
+            padLeft + 4,
             Math.max(12, costY - 4),
           );
           ctx.restore();
@@ -350,7 +385,13 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       ctx.restore();
     } else {
       // ---------- 绘制蜡烛图 K 线 (日K / 周K / 月K / 年K) ----------
-      if (klines.length === 0) return;
+      if (klines.length === 0) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('暂无该周期 K 线行情数据', w / 2, h / 2);
+        return;
+      }
 
       const highs = klines.map((k) => k.high);
       const lows = klines.map((k) => k.low);
@@ -372,9 +413,7 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       };
 
       const count = klines.length;
-      const padLeft = 45;
-      const padRight = 15;
-      const availW = w - padLeft - padRight;
+      const availW = chartW;
       const stepX = availW / count;
       const candleW = Math.max(2.5, Math.min(14, stepX * 0.7));
 
@@ -485,7 +524,7 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
 
       ctx.restore();
     }
-  }, [trends, klines, chartPeriod, currentQuote, anyHoldingForSymbol]);
+  }, [trends, klines, chartPeriod, currentQuote, anyHoldingForSymbol, chartResizeTick]);
 
   // 计算交易金额预估
   const estimatedPrice = currentQuote?.price || 100;

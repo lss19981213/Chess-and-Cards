@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { BET_PRESET_CHIPS, chipArt, chipTierClass, formatChipLabel } from '../chips';
 import { audio } from '../audio';
 import './live-bet-controls.css';
@@ -10,7 +9,7 @@ interface Props {
   onAmountChange: (next: number) => void;
   /** 最低单注限制 */
   minBet: number;
-  /** 玩家当前可用余额 */
+  /** 玩家当前可用余额（保留签名兼容各百人台传参） */
   balance: number;
   /** 是否处于可下注阶段 */
   canBet: boolean;
@@ -26,15 +25,15 @@ interface Props {
 }
 
 /**
- * 百人玩法共用筹码与下注控制台：
- * - 电脑端保持筹码组 + 自定义输入框 + 清空下注；
- * - 手机竖屏下收敛成工具栏（当前注额 / ×2 / 自定义切换 / 复投 / 清空）+ 单行横向顺滑筹码轨，避免 3 行网格挤压牌桌空间。
+ * 百人玩法共用筹码与下注控制台（纯预设筹码点选，无自定义输入）：
+ * - 电脑端：预设筹码按钮行 + 一键复投 / 清空下注 + 底注说明；
+ * - 手机竖屏：精简当前筹码提示栏（当前注额 / 复投 / 清空）+ 单行横向顺滑筹码轨。
  */
 export function LiveBetControls({
   amount,
   onAmountChange,
   minBet,
-  balance,
+  balance: _balance,
   canBet,
   totalBet,
   onClearAll,
@@ -42,43 +41,18 @@ export function LiveBetControls({
   onRepeatLast,
   hintText,
 }: Props) {
-  const [customOpen, setCustomOpen] = useState(false);
-
-  const handleDouble = () => {
-    audio.play('click');
-    const doubled = Math.max(minBet, amount * 2);
-    const capped = balance >= minBet ? Math.min(doubled, balance) : doubled;
-    onAmountChange(capped);
-  };
+  void _balance;
 
   return (
     <div className="bet-controls">
-      {/* 手机竖屏快捷操纵条（电脑端默认隐藏右侧自定义外框样式，仅显示紧凑工具） */}
+      {/* 手机竖屏快捷状态与复投/清空条（电脑端默认隐藏） */}
       <div className="bet-controls__mobile-bar">
         <span className="bet-current-pill">
           当前筹码 <strong>{amount.toLocaleString()}</strong>
         </span>
-        <button
-          type="button"
-          className="bet-mini-tool"
-          onClick={handleDouble}
-          title="将当前选中单注金额翻倍"
-        >
-          ×2 翻倍
-        </button>
-        <button
-          type="button"
-          className={`bet-mini-tool ${customOpen ? 'is-active' : ''}`}
-          onClick={() => {
-            audio.play('click');
-            setCustomOpen((v) => !v);
-          }}
-        >
-          ✏️ 自定义
-        </button>
         {canBet && canRepeatLast && onRepeatLast && (
           <button type="button" className="bet-mini-tool is-repeat" onClick={onRepeatLast}>
-            🔄 复投
+            🔄 复投上局
           </button>
         )}
         {canBet && totalBet > 0 && (
@@ -90,7 +64,7 @@ export function LiveBetControls({
               onClearAll();
             }}
           >
-            清空
+            清空下注
           </button>
         )}
       </div>
@@ -113,8 +87,8 @@ export function LiveBetControls({
         ))}
       </div>
 
-      {/* 桌面端 / 手机展开后的自定义输入与快捷操作 */}
-      <div className={`bet-controls__extras ${customOpen ? 'is-custom-open' : ''}`}>
+      {/* 桌面端快捷操作与底注提示 */}
+      <div className="bet-controls__extras">
         {canBet && canRepeatLast && onRepeatLast && (
           <button type="button" className="dt-repeat-btn desktop-only-action" onClick={onRepeatLast}>
             🔄 复投上局
@@ -132,22 +106,9 @@ export function LiveBetControls({
             清空下注
           </button>
         )}
-        <div className={`bet-controls__custom ${customOpen ? 'is-mobile-visible' : ''}`}>
-          <span>自定义</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={minBet}
-            step={10}
-            value={amount}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              onAmountChange(Number.isFinite(next) ? Math.max(0, Math.floor(next)) : 0);
-            }}
-            aria-label="自定义下注金额"
-          />
-          <span className="bet-controls__hint">{hintText ?? `底注 ${minBet} · 无上限自由下注`}</span>
-        </div>
+        <span className="bet-controls__hint desktop-only-action">
+          {hintText ?? `底注 ${minBet} · 点击筹码选择单注额`}
+        </span>
       </div>
     </div>
   );

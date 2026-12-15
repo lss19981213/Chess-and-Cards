@@ -1,5 +1,5 @@
 /**
- * 百人玩法共用筹码与下注控制台（桌面与横屏基础样式）
+ * 百人玩法共用筹码与下注控制台（桌面与横屏基础样式，仅保留预设筹码）
  * 注：手机竖屏重构样式统一位于 portrait-live.css 内（html[data-skin='portrait']）。
  */
 
@@ -13,7 +13,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .bet-controls__extras .dt-repeat-btn,

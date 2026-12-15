@@ -56,9 +56,11 @@ html[data-skin='portrait'] .phase-progress {
   height: 3px !important;
 }
 
-/* ---------- 2. 路单缩成可点展开细条（完整保留 6 行珠子不截断） ---------- */
+/* ---------- 2. 路单缩成可点展开细条（完整对齐 6 行 12px 格线，不截断不重叠） ---------- */
 html[data-skin='portrait'] .lobby-game .history,
-html[data-skin='portrait'] .history {
+html[data-skin='portrait'] .lobby-game .history:has(.trend-board),
+html[data-skin='portrait'] .history,
+html[data-skin='portrait'] .history:has(.trend-board) {
   order: -1 !important;
   flex: 0 0 auto !important;
   width: 100% !important;
@@ -77,41 +79,87 @@ html[data-skin='portrait'] .lobby-game .history > *:not(.trend-board) {
 }
 
 html[data-skin='portrait'] .trend-board {
-  height: 92px !important;
-  min-height: 92px !important;
-  max-height: 92px !important;
-  padding: 4px 6px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
   margin: 0 !important;
   border-radius: 10px !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 2px !important;
+  gap: 0 !important;
 }
 
 html[data-skin='portrait'] .trend-board__head {
-  flex: 0 0 20px !important;
-  height: 20px !important;
-  min-height: 20px !important;
-  padding: 0 4px !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 24px !important;
+  padding: 4px 8px !important;
+  gap: 6px !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+html[data-skin='portrait'] .trend-board__head-top {
+  display: contents !important;
+}
+
+html[data-skin='portrait'] .trend-board__name {
+  order: 1 !important;
   font-size: 11px !important;
 }
 
+html[data-skin='portrait'] .trend-board__meta {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .trend-board__stats {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  gap: 6px !important;
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+}
+
 html[data-skin='portrait'] .trend-board__expand-hint {
+  order: 3 !important;
   font-size: 10px !important;
   padding: 1px 6px !important;
 }
 
 html[data-skin='portrait'] .trend-board__body {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  gap: 6px !important;
+  flex: 0 0 72px !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  gap: 0 !important;
+  border-bottom: none !important;
   overflow: hidden !important;
 }
 
+html[data-skin='portrait'] .trend-board__rail {
+  display: none !important;
+}
+
+html[data-skin='portrait'] .trend-board__desktop-list {
+  display: none !important;
+}
+
 html[data-skin='portrait'] .trend-board__status {
+  inset: auto 6px 4px auto !important;
   font-size: 11px !important;
-  padding: 2px 4px !important;
+  letter-spacing: 0.08em !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(4, 12, 9, 0.65) !important;
+  color: rgba(246, 231, 178, 0.85) !important;
+  text-shadow: none !important;
 }
 
 html[data-skin='portrait'] .trend-board__scroller {
@@ -122,21 +170,24 @@ html[data-skin='portrait'] .trend-board__scroller {
 }
 
 html[data-skin='portrait'] .trend-board__grid {
-  grid-template-rows: repeat(6, 9.5px) !important;
-  grid-auto-columns: 9.5px !important;
-  gap: 1px !important;
+  grid-template-rows: repeat(6, 12px) !important;
+  grid-auto-columns: 12px !important;
+  gap: 0 !important;
+  min-height: 72px !important;
+  background-size: 12px 12px !important;
 }
 
 html[data-skin='portrait'] .trend-board__cell {
-  width: 9.5px !important;
-  height: 9.5px !important;
+  width: 12px !important;
+  height: 12px !important;
 }
 
 html[data-skin='portrait'] .trend-bead {
-  width: 9.5px !important;
-  height: 9.5px !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-width: 1.5px !important;
   font-size: 7px !important;
-  line-height: 9.5px !important;
+  line-height: 1 !important;
 }
 
 /* ---------- 3. 扑克/麻将开牌舞台精炼比例 ---------- */
@@ -619,36 +670,5 @@ html[data-skin='portrait'] .chip-btn span {
 }
 
 html[data-skin='portrait'] .bet-controls__extras {
-  margin-top: 0 !important;
-}
-
-html[data-skin='portrait'] .bet-controls__extras .desktop-only-action {
-  display: none !important;
-}
-
-html[data-skin='portrait'] .bet-controls__custom {
-  display: none !important;
-}
-
-html[data-skin='portrait'] .bet-controls__custom.is-mobile-visible {
-  display: flex !important;
-  width: 100% !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 6px 8px !important;
-  border-radius: 10px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(212, 175, 55, 0.28) !important;
-}
-
-html[data-skin='portrait'] .bet-controls__custom.is-mobile-visible input {
-  flex: 1 1 auto !important;
-  min-width: 80px !important;
-  height: 36px !important;
-  font-size: 16px !important;
-  padding: 0 8px !important;
-}
-
-html[data-skin='portrait'] .bet-controls__custom .bet-controls__hint {
   display: none !important;
 }

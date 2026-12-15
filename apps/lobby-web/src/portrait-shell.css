@@ -1167,6 +1167,18 @@ html[data-skin='portrait'] .stock-trade-panel {
   min-width: 0 !important;
 }
 
+html[data-skin='portrait'] .chart-period-bar {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .chart-canvas-container {
+  flex: 0 0 230px !important;
+  height: 230px !important;
+  min-height: 230px !important;
+  width: 100% !important;
+}
+
 html[data-skin='portrait'] .stock-metrics-row {
   flex-wrap: wrap !important;
   gap: 6px !important;
