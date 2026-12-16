@@ -217,6 +217,7 @@ export interface SlotsSpinLog {
   netDelta: number;
   isJackpot: boolean;
   winningLines: number;
+  reels?: string[][];
   createdAt: number;
 }
 

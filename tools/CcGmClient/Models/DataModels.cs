@@ -798,14 +798,17 @@ namespace CcGmClient.Models
     // ---------- 老虎机经营数据模型 ----------
     public class SlotsConfigModel
     {
+        [JsonPropertyName("engineVersion")]
+        public int EngineVersion { get; set; } = 2;
+
         [JsonPropertyName("hitRatePercent")]
-        public double HitRatePercent { get; set; } = 50;
+        public double HitRatePercent { get; set; } = 18;
 
         [JsonPropertyName("payoutMultiplier")]
         public double PayoutMultiplier { get; set; } = 1.0;
 
         [JsonPropertyName("jackpotRatePercent")]
-        public double JackpotRatePercent { get; set; } = 0.8;
+        public double JackpotRatePercent { get; set; } = 0.25;
     }
 
     public class SlotsAnalyticsResponse
@@ -929,11 +932,30 @@ namespace CcGmClient.Models
         [JsonPropertyName("winningLines")]
         public int WinningLines { get; set; }
 
+        [JsonPropertyName("reels")]
+        public List<List<string>>? Reels { get; set; }
+
         [JsonPropertyName("createdAt")]
         public JsonElement? RawCreatedAt { get; set; }
 
         [JsonIgnore]
-        public string SpecDisplay => $"{BetPerLine:N0} × {Lines}线";
+        public string SpecDisplay => Lines <= 1 ? $"单注 {BetPerLine:N0}" : $"{BetPerLine:N0} × {Lines}线";
+        [JsonIgnore]
+        public string ReelsDisplay
+        {
+            get
+            {
+                if (Reels == null || Reels.Count == 0) return "—";
+                var center = new List<string>();
+                foreach (var col in Reels)
+                {
+                    if (col == null || col.Count == 0) continue;
+                    var sym = col.Count > 1 ? col[1] : col[0];
+                    center.Add(MapSlotIcon(sym));
+                }
+                return center.Count > 0 ? string.Join(" ", center) : "—";
+            }
+        }
         [JsonIgnore]
         public string FormattedBet => $"{TotalBet:N0}";
         [JsonIgnore]
@@ -941,7 +963,25 @@ namespace CcGmClient.Models
         [JsonIgnore]
         public string FormattedNet => NetDelta > 0 ? $"+{NetDelta:N0}" : $"{NetDelta:N0}";
         [JsonIgnore]
-        public string JackpotBadge => IsJackpot ? "🎆 SUPER JACKPOT" : (WinningLines > 0 ? $"中 {WinningLines} 线" : "未中奖");
+        public string JackpotBadge => IsJackpot
+            ? "🎆 777 超级大奖"
+            : (WinAmount > 0 ? (Lines <= 1 ? "🍀 水果小奖" : $"中 {WinningLines} 线") : "未中奖");
+
+        private static string MapSlotIcon(string? id) => id switch
+        {
+            "777" => "7️⃣",
+            "watermelon" => "🍉",
+            "grape" => "🍇",
+            "orange" => "🍊",
+            "lemon" => "🍋",
+            "cherry" => "🍒",
+            "wild" => "💎",
+            "star" => "⭐",
+            "gold" => "🪙",
+            "bell" => "🔔",
+            "horseshoe" => "🧲",
+            _ => string.IsNullOrEmpty(id) ? "?" : id
+        };
         [JsonIgnore]
         public string NetColor => NetDelta > 0 ? "#FF5E62" : (NetDelta < 0 ? "#38D39F" : "#8E9DB5");
 

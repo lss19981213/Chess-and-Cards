@@ -4,210 +4,174 @@ export interface SlotSymbolDef {
   id: string;
   name: string;
   icon: string;
-  payout5: number;
-  payout4: number;
+  tier: 'jackpot' | 'fruit';
+  /** 中间主线三连赔率（按总押注倍乘） */
   payout3: number;
-  isWild?: boolean;
   weight: number;
 }
 
-/** 9 款经典豪华老虎机图标（已彻底移除免费旋转/Scatter机制，所有中奖直接结算筹码） */
+/**
+ * 经典三列单线老虎机 6 大符号：
+ * - 777：三连即触发超级大奖（×100）
+ * - 西瓜 / 葡萄 / 橙子 / 柠檬 / 樱桃：三个相同水果即为小奖（×3 ~ ×10）
+ */
 export const SLOT_SYMBOLS: readonly SlotSymbolDef[] = [
-  { id: '777', name: '777至尊大奖', icon: '🎰', payout5: 600, payout4: 185, payout3: 56, weight: 4 },
-  { id: 'wild', name: '钻石百搭', icon: '💎', payout5: 420, payout4: 125, payout3: 40, isWild: true, weight: 6 },
-  { id: 'star', name: '黄金幸运星', icon: '⭐', payout5: 270, payout4: 80, payout3: 28, weight: 7 },
-  { id: 'gold', name: '金条金砖', icon: '🪙', payout5: 200, payout4: 60, payout3: 22, weight: 9 },
-  { id: 'bell', name: '自由之钟', icon: '🔔', payout5: 140, payout4: 45, payout3: 18, weight: 11 },
-  { id: 'watermelon', name: '好运西瓜', icon: '🍉', payout5: 100, payout4: 32, payout3: 14, weight: 13 },
-  { id: 'grape', name: '幸运葡萄', icon: '🍇', payout5: 75, payout4: 25, payout3: 11, weight: 15 },
-  { id: 'cherry', name: '红火樱桃', icon: '🍒', payout5: 55, payout4: 20, payout3: 9, weight: 17 },
-  { id: 'horseshoe', name: '幸运马蹄', icon: '🧲', payout5: 40, payout4: 15, payout3: 6, weight: 18 },
+  { id: '777', name: '777大奖', icon: '7️⃣', tier: 'jackpot', payout3: 100, weight: 4 },
+  { id: 'watermelon', name: '好运西瓜', icon: '🍉', tier: 'fruit', payout3: 10, weight: 8 },
+  { id: 'grape', name: '幸运葡萄', icon: '🍇', tier: 'fruit', payout3: 8, weight: 12 },
+  { id: 'orange', name: '香甜橙子', icon: '🍊', tier: 'fruit', payout3: 6, weight: 17 },
+  { id: 'lemon', name: '黄金柠檬', icon: '🍋', tier: 'fruit', payout3: 5, weight: 25 },
+  { id: 'cherry', name: '红火樱桃', icon: '🍒', tier: 'fruit', payout3: 3, weight: 38 },
 ];
 
 export const SLOT_BET_OPTIONS = [10, 50, 100, 500, 1000, 5000] as const;
-export const SLOT_LINE_OPTIONS = [1, 9, 15, 25] as const;
 
-export const SLOT_PAYLINES: readonly (readonly number[])[] = [
-  [1, 1, 1, 1, 1],
-  [0, 0, 0, 0, 0],
-  [2, 2, 2, 2, 2],
-  [0, 1, 2, 1, 0],
-  [2, 1, 0, 1, 2],
-  [0, 0, 1, 2, 2],
-  [2, 2, 1, 0, 0],
-  [1, 0, 0, 0, 1],
-  [1, 2, 2, 2, 1],
-  [0, 1, 1, 1, 0],
-  [2, 1, 1, 1, 2],
-  [0, 1, 0, 1, 0],
-  [2, 1, 2, 1, 2],
-  [1, 0, 1, 0, 1],
-  [1, 2, 1, 2, 1],
-  [0, 0, 2, 0, 0],
-  [2, 2, 0, 2, 2],
-  [0, 2, 0, 2, 0],
-  [2, 0, 2, 0, 2],
-  [1, 1, 0, 1, 1],
-  [1, 1, 2, 1, 1],
-  [0, 2, 2, 2, 0],
-  [2, 0, 0, 0, 2],
-  [0, 1, 2, 2, 2],
-  [2, 1, 0, 0, 0],
-];
+/** 经典三列单线：中间水平一排 [row1, row1, row1] */
+export const SLOT_PAYLINES: readonly (readonly number[])[] = [[1, 1, 1]];
+
+/** 经典三列老虎机配置版本号：用于避免旧 25 线高命中配置误套用到单线高倍规则 */
+export const SLOTS_CONFIG_VERSION = 2;
 
 /** GM 端可实时调控的老虎机中奖概率参数 */
 export interface SlotsConfig {
-  /** 目标中奖概率 (0~95%，默认 50%) */
+  /** 配置版本（经典三列版 = 2） */
+  engineVersion?: number;
+  /** 水果三连小奖概率 (0~60%，默认 18%) */
   hitRatePercent: number;
   /** 派彩倍率系数 (0.2~3.0，默认 1.0) */
   payoutMultiplier: number;
-  /** 超级大奖触发概率 (0~20%，默认 0.8%) */
+  /** 777 超级大奖触发概率 (0~10%，默认 0.25%) */
   jackpotRatePercent: number;
 }
 
 export const DEFAULT_SLOTS_CONFIG: SlotsConfig = {
-  hitRatePercent: 50,
+  engineVersion: SLOTS_CONFIG_VERSION,
+  hitRatePercent: 18,
   payoutMultiplier: 1.0,
-  jackpotRatePercent: 0.8,
+  jackpotRatePercent: 0.25,
 };
 
 export function sanitizeSlotsConfig(raw?: Partial<SlotsConfig> | null): SlotsConfig {
-  const hit = Number(raw?.hitRatePercent);
-  const mult = Number(raw?.payoutMultiplier);
-  const jp = Number(raw?.jackpotRatePercent);
+  // 旧 25 线版本曾把 hitRatePercent 默认设为 50%；若直接沿用到单线水果机（最低 3 倍）会导致理论 RTP 超过 250%
+  const isLegacyUnmigrated =
+    Boolean(raw) &&
+    Number(raw?.engineVersion ?? 1) < SLOTS_CONFIG_VERSION &&
+    Number(raw?.hitRatePercent ?? 0) > 35;
+
+  const source = isLegacyUnmigrated ? DEFAULT_SLOTS_CONFIG : raw;
+  const hit = Number(source?.hitRatePercent);
+  const mult = Number(source?.payoutMultiplier);
+  const jp = Number(source?.jackpotRatePercent);
+
   return {
+    engineVersion: SLOTS_CONFIG_VERSION,
     hitRatePercent: Number.isFinite(hit)
-      ? Math.round(Math.min(95, Math.max(0, hit)) * 10) / 10
+      ? Math.round(Math.min(60, Math.max(0, hit)) * 10) / 10
       : DEFAULT_SLOTS_CONFIG.hitRatePercent,
     payoutMultiplier: Number.isFinite(mult)
       ? Math.round(Math.min(3.0, Math.max(0.2, mult)) * 100) / 100
       : DEFAULT_SLOTS_CONFIG.payoutMultiplier,
     jackpotRatePercent: Number.isFinite(jp)
-      ? Math.round(Math.min(20, Math.max(0, jp)) * 100) / 100
+      ? Math.round(Math.min(10, Math.max(0, jp)) * 100) / 100
       : DEFAULT_SLOTS_CONFIG.jackpotRatePercent,
   };
 }
 
+const FRUIT_SYMBOLS = SLOT_SYMBOLS.filter((s) => s.tier === 'fruit');
 const TOTAL_WEIGHT = SLOT_SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
-const NON_JACKPOT_SYMBOLS = SLOT_SYMBOLS.filter((s) => s.id !== '777' && s.id !== 'wild');
+const TOTAL_FRUIT_WEIGHT = FRUIT_SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
 
-function pickWeightedSymbol(): string {
-  let r = randomInt(TOTAL_WEIGHT);
-  for (const sym of SLOT_SYMBOLS) {
+function pickWeightedSymbol(pool: readonly SlotSymbolDef[] = SLOT_SYMBOLS, totalWeight = TOTAL_WEIGHT): string {
+  let r = randomInt(totalWeight);
+  for (const sym of pool) {
     if (r < sym.weight) return sym.id;
     r -= sym.weight;
   }
-  return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1]!.id;
+  return pool[pool.length - 1]!.id;
 }
 
-function generateRandomGrid(): string[][] {
-  const reels: string[][] = [];
-  for (let col = 0; col < 5; col += 1) {
-    reels.push([pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()]);
+/** 生成与中线图标错开的装饰性上下格图标，呈现真实机械滚轮感 */
+function pickNeighborSymbol(centerId: string): string {
+  const candidates = SLOT_SYMBOLS.filter((s) => s.id !== centerId);
+  return candidates[randomInt(candidates.length)]!.id;
+}
+
+/** 生成一盘未中奖的经典 3 列 × 3 行网格（确保中间一排不会出现三相同） */
+function buildLosingGrid(): string[][] {
+  const s0 = pickWeightedSymbol();
+  const s1 = pickWeightedSymbol();
+  let s2 = pickWeightedSymbol();
+  if (s0 === s1 && s1 === s2) {
+    const others = SLOT_SYMBOLS.filter((s) => s.id !== s0);
+    s2 = others[randomInt(others.length)]!.id;
   }
-  return reels;
+  return [
+    [pickNeighborSymbol(s0), s0, pickNeighborSymbol(s0)],
+    [pickNeighborSymbol(s1), s1, pickNeighborSymbol(s1)],
+    [pickNeighborSymbol(s2), s2, pickNeighborSymbol(s2)],
+  ];
+}
+
+/** 生成一盘指定三连中奖结果的经典 3 列 × 3 行网格 */
+function buildWinningGrid(forceJackpot: boolean): string[][] {
+  const winId = forceJackpot ? '777' : pickWeightedSymbol(FRUIT_SYMBOLS, TOTAL_FRUIT_WEIGHT);
+  return [
+    [pickNeighborSymbol(winId), winId, pickNeighborSymbol(winId)],
+    [pickNeighborSymbol(winId), winId, pickNeighborSymbol(winId)],
+    [pickNeighborSymbol(winId), winId, pickNeighborSymbol(winId)],
+  ];
 }
 
 function evaluateGrid(
   reels: string[][],
   safeBet: number,
-  safeLines: number,
   payoutMultiplier: number,
-): { winAmount: number; winningLines: number[]; isJackpot: boolean } {
-  const totalBet = safeBet * safeLines;
-  let count777 = 0;
-  for (let col = 0; col < 5; col += 1) {
-    for (let row = 0; row < 3; row += 1) {
-      if (reels[col]![row] === '777') count777 += 1;
-    }
+): {
+  winAmount: number;
+  winningLines: number[];
+  isJackpot: boolean;
+  winTier: 'jackpot' | 'small' | null;
+  winSymbol: string | null;
+  winMultiplier: number;
+} {
+  const c0 = reels[0]?.[1];
+  const c1 = reels[1]?.[1];
+  const c2 = reels[2]?.[1];
+
+  if (!c0 || c0 !== c1 || c1 !== c2) {
+    return {
+      winAmount: 0,
+      winningLines: [],
+      isJackpot: false,
+      winTier: null,
+      winSymbol: null,
+      winMultiplier: 0,
+    };
   }
 
-  let rawWin = 0;
-  const winningLines: number[] = [];
-
-  for (let l = 0; l < safeLines; l += 1) {
-    const pattern = SLOT_PAYLINES[l]!;
-    const lineSyms = [
-      reels[0]![pattern[0]!]!,
-      reels[1]![pattern[1]!]!,
-      reels[2]![pattern[2]!]!,
-      reels[3]![pattern[3]!]!,
-      reels[4]![pattern[4]!]!,
-    ];
-
-    const firstNonWild = lineSyms.find((s) => s !== 'wild') ?? 'wild';
-    let matchCount = 0;
-    for (const s of lineSyms) {
-      if (s === firstNonWild || s === 'wild') matchCount += 1;
-      else break;
-    }
-
-    if (matchCount >= 3) {
-      const def = SLOT_SYMBOLS.find((s) => s.id === firstNonWild);
-      if (def) {
-        const mult =
-          matchCount === 5 ? def.payout5 : matchCount === 4 ? def.payout4 : def.payout3;
-        rawWin += mult * safeBet;
-        winningLines.push(l);
-      }
-    }
+  const def = SLOT_SYMBOLS.find((s) => s.id === c0);
+  if (!def) {
+    return {
+      winAmount: 0,
+      winningLines: [],
+      isJackpot: false,
+      winTier: null,
+      winSymbol: null,
+      winMultiplier: 0,
+    };
   }
 
-  const winAmount = Math.max(0, Math.round(rawWin * payoutMultiplier));
-  const isJackpot = count777 >= 5 || (winAmount > 0 && winAmount >= totalBet * 20);
-  return { winAmount, winningLines, isJackpot };
-}
-
-/** 构造一条自然中奖的合法网格，确保展示图案与派彩完全一致 */
-function buildWinningGrid(safeLines: number, forceJackpot: boolean): string[][] {
-  const reels = generateRandomGrid();
-  const targetLineIdx = randomInt(safeLines);
-  const pattern = SLOT_PAYLINES[targetLineIdx]!;
-
-  if (forceJackpot) {
-    for (let c = 0; c < 5; c += 1) {
-      reels[c]![pattern[c]!] = '777';
-    }
-    return reels;
-  }
-
-  // 选一个常规中奖符号与 3~4 连（极小概率 5 连）
-  const winSym = pickWeightedSymbol();
-  const safeSym = winSym === '777' ? 'gold' : winSym;
-  const r = randomInt(100);
-  const matchLen = r < 74 ? 3 : r < 95 ? 4 : 5;
-  for (let c = 0; c < matchLen; c += 1) {
-    reels[c]![pattern[c]!] = safeSym;
-  }
-  return reels;
-}
-
-/** 构造不中奖网格：通过替换第 3 列冲突图标消除所有中奖线 */
-function breakWinsOnGrid(reels: string[][], safeLines: number): string[][] {
-  const clone = reels.map((col) => [...col]);
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const check = evaluateGrid(clone, 10, safeLines, 1);
-    if (check.winningLines.length === 0) return clone;
-    for (const lineIdx of check.winningLines) {
-      const pattern = SLOT_PAYLINES[lineIdx]!;
-      const col0 = clone[0]![pattern[0]!]!;
-      const col1 = clone[1]![pattern[1]!]!;
-      const replacement =
-        NON_JACKPOT_SYMBOLS.find((s) => s.id !== col0 && s.id !== col1)?.id ?? 'horseshoe';
-      clone[2]![pattern[2]!] = replacement;
-    }
-  }
-  // 兜底：彻底错开前 3 列所有图标
-  const fallback = ['cherry', 'grape', 'watermelon'];
-  const fallback2 = ['bell', 'gold', 'horseshoe'];
-  const fallback3 = ['star', 'cherry', 'bell'];
-  return [
-    [fallback[0]!, fallback[1]!, fallback[2]!],
-    [fallback2[0]!, fallback2[1]!, fallback2[2]!],
-    [fallback3[0]!, fallback3[1]!, fallback3[2]!],
-    [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()],
-    [pickWeightedSymbol(), pickWeightedSymbol(), pickWeightedSymbol()],
-  ];
+  const isJackpot = def.id === '777';
+  const winMultiplier = Math.round(def.payout3 * payoutMultiplier * 100) / 100;
+  const winAmount = Math.max(0, Math.round(def.payout3 * safeBet * payoutMultiplier));
+  return {
+    winAmount,
+    winningLines: winAmount > 0 ? [0] : [],
+    isJackpot,
+    winTier: isJackpot ? 'jackpot' : 'small',
+    winSymbol: def.id,
+    winMultiplier,
+  };
 }
 
 export interface ComputedSlotSpin {
@@ -219,64 +183,49 @@ export interface ComputedSlotSpin {
   netDelta: number;
   winningLines: number[];
   isJackpot: boolean;
+  winTier: 'jackpot' | 'small' | null;
+  winSymbol: string | null;
+  winMultiplier: number;
 }
 
-/** 服务端权威老虎机摇奖引擎：使用加密级随机数 + GM 动态概率调控，无免费旋转，展示与派彩 100% 一致 */
+/**
+ * 服务端权威经典三列老虎机摇奖引擎：
+ * - 3 列 × 3 行视窗，聚焦中间唯一主奖线
+ * - 3 个 777 = 超级大奖（×100）；3 个相同水果 = 水果小奖（×3 ~ ×10）
+ * - 支持 GM 实时调整小奖率、派彩倍率与 777 大奖率，展示与结算 100% 一致
+ */
 export function rollSlots(
   betPerLine: number,
-  lines: number,
+  _lines = 1,
   rawConfig?: Partial<SlotsConfig> | null,
 ): ComputedSlotSpin {
-  const safeLines = Math.min(SLOT_PAYLINES.length, Math.max(1, Math.floor(lines)));
   const safeBet = Math.max(10, Math.floor(betPerLine));
-  const totalBet = safeBet * safeLines;
   const cfg = sanitizeSlotsConfig(rawConfig);
 
   const jackpotRoll = randomInt(10000) < Math.round(cfg.jackpotRatePercent * 100);
-  let reels: string[][] | null = null;
+  const fruitRoll = !jackpotRoll && randomInt(10000) < Math.round(cfg.hitRatePercent * 100);
 
-  if (jackpotRoll && cfg.hitRatePercent > 0) {
-    reels = buildWinningGrid(safeLines, true);
-  } else {
-    const shouldWin = randomInt(10000) < Math.round(cfg.hitRatePercent * 100);
-    if (shouldWin) {
-      for (let i = 0; i < 16; i += 1) {
-        const candidate = generateRandomGrid();
-        const ev = evaluateGrid(candidate, safeBet, safeLines, cfg.payoutMultiplier);
-        if (ev.winAmount > 0 && !ev.isJackpot) {
-          reels = candidate;
-          break;
-        }
-      }
-      if (!reels) {
-        reels = buildWinningGrid(safeLines, false);
-      }
-    } else {
-      for (let i = 0; i < 16; i += 1) {
-        const candidate = generateRandomGrid();
-        const ev = evaluateGrid(candidate, safeBet, safeLines, cfg.payoutMultiplier);
-        if (ev.winAmount === 0) {
-          reels = candidate;
-          break;
-        }
-      }
-      if (!reels) {
-        reels = breakWinsOnGrid(generateRandomGrid(), safeLines);
-      }
-    }
-  }
+  const reels = jackpotRoll
+    ? buildWinningGrid(true)
+    : fruitRoll
+      ? buildWinningGrid(false)
+      : buildLosingGrid();
 
-  const finalEval = evaluateGrid(reels, safeBet, safeLines, cfg.payoutMultiplier);
+  const finalEval = evaluateGrid(reels, safeBet, cfg.payoutMultiplier);
+  const totalBet = safeBet;
   const netDelta = finalEval.winAmount - totalBet;
 
   return {
     reels,
     betPerLine: safeBet,
-    lines: safeLines,
+    lines: 1,
     totalBet,
     winAmount: finalEval.winAmount,
     netDelta,
     winningLines: finalEval.winningLines,
     isJackpot: finalEval.isJackpot,
+    winTier: finalEval.winTier,
+    winSymbol: finalEval.winSymbol,
+    winMultiplier: finalEval.winMultiplier,
   };
 }

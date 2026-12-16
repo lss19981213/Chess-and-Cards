@@ -149,11 +149,13 @@ html[data-skin='portrait'] .mj3d-advisor-bar {
 html[data-skin='portrait'] .mj3d-hand-toolbar {
   display: flex !important;
   flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
   overflow-x: auto !important;
   gap: 5px !important;
   width: 100% !important;
   max-width: 100% !important;
-  padding: 2px 4px !important;
+  padding: 2px 8px !important;
+  box-sizing: border-box !important;
   scrollbar-width: none !important;
 }
 
@@ -264,9 +266,10 @@ html[data-skin='portrait'] .luxury-slots-cabinet {
 }
 
 html[data-skin='portrait'] .slots-marquee-header {
-  padding: 8px 10px !important;
-  gap: 6px !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
   flex-wrap: nowrap !important;
+  align-items: center !important;
 }
 
 html[data-skin='portrait'] .slots-marquee-lights,
@@ -277,17 +280,26 @@ html[data-skin='portrait'] .slots-bulb-strip {
 html[data-skin='portrait'] .slots-jackpot-board {
   min-width: 0 !important;
   flex: 1 1 auto !important;
+  align-items: flex-start !important;
 }
 
 html[data-skin='portrait'] .jackpot-neon-title {
-  font-size: 9.5px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.4px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  max-width: 100% !important;
 }
 
 html[data-skin='portrait'] .jackpot-counter-digits {
-  font-size: 18px !important;
+  font-size: 15px !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+
+html[data-skin='portrait'] .gold-coin-symbol {
+  font-size: 16px !important;
 }
 
 html[data-skin='portrait'] .slots-header-actions {
@@ -307,6 +319,16 @@ html[data-skin='portrait'] .slots-close-btn {
   flex-shrink: 0 !important;
 }
 
+html[data-skin='portrait'] .slots-classic-legend {
+  gap: 4px !important;
+  margin-bottom: 8px !important;
+}
+
+html[data-skin='portrait'] .slots-classic-legend .legend-pill {
+  padding: 3px 7px !important;
+  font-size: 11px !important;
+}
+
 html[data-skin='portrait'] .slots-game .slots-cabinet,
 html[data-skin='portrait'] .slots-reels-stage,
 html[data-skin='portrait'] .slots-reels-frame {
@@ -316,54 +338,102 @@ html[data-skin='portrait'] .slots-reels-frame {
 }
 
 html[data-skin='portrait'] .slots-reels-stage {
-  padding: 10px 8px !important;
+  padding: 12px 10px !important;
 }
 
 html[data-skin='portrait'] .slots-reels-frame {
   display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: 5px !important;
-  padding: 6px !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+}
+
+html[data-skin='portrait'] .slots-center-payline-band {
+  height: 82px !important;
+  left: 5px !important;
+  right: 5px !important;
 }
 
 html[data-skin='portrait'] .slots-reel-column {
-  gap: 5px !important;
+  gap: 7px !important;
   min-width: 0 !important;
 }
 
 html[data-skin='portrait'] .slots-symbol-cell {
-  padding: 6px 2px !important;
+  height: 76px !important;
+  padding: 6px 4px !important;
   min-width: 0 !important;
 }
 
 html[data-skin='portrait'] .symbol-icon {
-  font-size: 22px !important;
+  font-size: 30px !important;
 }
 
 html[data-skin='portrait'] .symbol-name {
-  font-size: 9.5px !important;
+  font-size: 11px !important;
   max-width: 100% !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
 
+html[data-skin='portrait'] .paytable-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html[data-skin='portrait'] .win-popup-card {
+  width: calc(100% - 24px) !important;
+  padding: 20px 16px !important;
+}
+
+html[data-skin='portrait'] .win-title-text {
+  font-size: 22px !important;
+}
+
+html[data-skin='portrait'] .win-coins-count {
+  font-size: 34px !important;
+}
+
 html[data-skin='portrait'] .slots-status-bar {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 4px !important;
-  padding: 6px 8px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px 10px !important;
+  padding: 8px 12px !important;
 }
 
 html[data-skin='portrait'] .status-metric {
-  flex-direction: column !important;
-  gap: 2px !important;
-  font-size: 10px !important;
-  text-align: center !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  font-size: 11.5px !important;
+  text-align: left !important;
 }
 
 html[data-skin='portrait'] .slots-control-dashboard {
   padding: 10px 12px calc(14px + env(safe-area-inset-bottom)) !important;
+  gap: 10px !important;
+}
+
+html[data-skin='portrait'] .ctrl-group {
+  width: 100% !important;
+}
+
+html[data-skin='portrait'] .ctrl-btn-group {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html[data-skin='portrait'] .ctrl-btn-group .btn-ctrl-pill {
+  padding: 6px 2px !important;
+  text-align: center !important;
+}
+
+html[data-skin='portrait'] .ctrl-group--total {
+  width: auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
   gap: 8px !important;
 }
 
@@ -371,8 +441,9 @@ html[data-skin='portrait'] .btn-slots-spin {
   width: 100% !important;
   max-width: 100% !important;
   padding: 10px 16px !important;
-  min-height: 48px !important;
+  min-height: 52px !important;
   white-space: normal !important;
+  overflow: clip !important;
 }
 
 html[data-skin='portrait'] .slots-game .lobby-game__main {

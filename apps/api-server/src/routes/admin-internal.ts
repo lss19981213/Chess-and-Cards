@@ -137,14 +137,15 @@ export function registerAdminAndInternalRoutes(
   app.put('/api/admin/slots/config', async (req) => {
     requireAdmin(req);
     const body = (req.body ?? {}) as Partial<SlotsConfig>;
-    const next = sanitizeSlotsConfig(body);
+    // GM 显式保存的概率配置一律标记为经典三列 v2 配置，避免被旧版本兼容逻辑覆盖
+    const next = sanitizeSlotsConfig({ ...body, engineVersion: 2 });
     await repo.setSetting('slots_config', next);
     const nextDetail: Record<string, unknown> = { ...next };
-    apiLog.info('GM 更新老虎机中奖概率配置', nextDetail);
+    apiLog.info('GM 更新经典三列老虎机概率配置', nextDetail);
     recordEvent(
       'warn',
       'slots',
-      `GM 调整老虎机概率：中奖率 ${next.hitRatePercent}% / 派彩倍率 ${next.payoutMultiplier}x / 大奖率 ${next.jackpotRatePercent}%`,
+      `GM 调整经典三列老虎机概率：水果小奖率 ${next.hitRatePercent}% / 派彩倍率 ${next.payoutMultiplier}x / 777大奖率 ${next.jackpotRatePercent}%`,
       nextDetail,
     );
     return { ok: true, config: next };

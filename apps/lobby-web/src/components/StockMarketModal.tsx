@@ -60,6 +60,8 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [chartResizeTick, setChartResizeTick] = useState<number>(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const trendReqRef = useRef<number>(0);
+  const klineReqRef = useRef<number>(0);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -113,33 +115,35 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
     }
   };
 
-  // 获取选中标的分时走势
+  // 获取选中标的分时走势（带请求序号防串台，切股不覆盖）
   const fetchTrends = async (symbol: string) => {
+    const reqId = ++trendReqRef.current;
     setLoadingChart(true);
     try {
       const res = await api.getStockTrends(symbol);
-      if (res && res.trends) {
+      if (reqId === trendReqRef.current && res && res.trends) {
         setTrends(res.trends);
       }
     } catch {
       // 容灾忽略
     } finally {
-      setLoadingChart(false);
+      if (reqId === trendReqRef.current) setLoadingChart(false);
     }
   };
 
-  // 获取选中标的蜡烛图 K 线（日K、周K、月K、年K）
+  // 获取选中标的蜡烛图 K 线（日K、周K、月K、年K，带请求序号防串台）
   const fetchKlines = async (symbol: string, period: KlinePeriod) => {
+    const reqId = ++klineReqRef.current;
     setLoadingChart(true);
     try {
       const res = await api.getStockKlines(symbol, period);
-      if (res && res.klines) {
+      if (reqId === klineReqRef.current && res && res.klines) {
         setKlines(res.klines);
       }
     } catch {
       // 容灾忽略
     } finally {
-      setLoadingChart(false);
+      if (reqId === klineReqRef.current) setLoadingChart(false);
     }
   };
 
@@ -262,7 +266,7 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       const range = Math.max(maxP - minP, yClose * 0.02);
 
       const getY = (val: number) => {
-        return h - 30 - ((val - minP) / range) * (h - 54);
+        return h - 30 - ((val - minP) / range) * (h - 68);
       };
 
       // 绘制昨收基准参考线与高/中/低价刻度
@@ -279,8 +283,8 @@ export function StockMarketModal({ user, onBalanceChange, onUserUpdate, onClose 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.font = '9.5px sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(maxP.toFixed(2), padLeft - 6, 28);
-      ctx.fillText(yClose.toFixed(2), padLeft - 6, Math.max(40, Math.min(h - 34, zeroY + 3)));
+      ctx.fillText(maxP.toFixed(2), padLeft - 6, 40);
+      ctx.fillText(yClose.toFixed(2), padLeft - 6, Math.max(52, Math.min(h - 34, zeroY + 3)));
       ctx.fillText(minP.toFixed(2), padLeft - 6, h - 26);
       ctx.restore();
 

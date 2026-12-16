@@ -476,24 +476,24 @@ export function LobbyMobile({
                     <span className="h5-card__fallback">{game.icon}</span>
                   )}
                   <span className={`h5-card__tag ${persistent ? 'is-live' : ''}`}>{statusTag}</span>
+                  {joinable && (
+                    <button
+                      type="button"
+                      className="h5-card__desk"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        audio.play('click');
+                        onEnter(game);
+                      }}
+                    >
+                      选台 ›
+                    </button>
+                  )}
                   <div className="h5-card__veil">
                     <div className="h5-card__info">
                       <h3>{game.name}</h3>
                       <p>{joinable ? stakeLine(game.gameId) : maint || '维护中'}</p>
                     </div>
-                    {joinable && (
-                      <button
-                        type="button"
-                        className="h5-card__desk"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          audio.play('click');
-                          onEnter(game);
-                        }}
-                      >
-                        选台 ›
-                      </button>
-                    )}
                   </div>
                 </div>
               );

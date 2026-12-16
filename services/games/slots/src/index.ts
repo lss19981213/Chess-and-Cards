@@ -3,14 +3,11 @@ import type { GameIntent, RoomContext } from '@cc/game-sdk';
 import { BaseGamePlugin } from '@cc/game-sdk';
 
 export type SlotSymbol =
-  | 'WILD'
-  | 'SEVEN'
-  | 'DIAMOND'
-  | 'BELL'
-  | 'BAR'
-  | 'MELON'
+  | '777'
+  | 'WATERMELON'
   | 'GRAPE'
   | 'ORANGE'
+  | 'LEMON'
   | 'CHERRY';
 
 export interface PaylineWin {
@@ -18,47 +15,33 @@ export interface PaylineWin {
   symbol: SlotSymbol;
   count: number;
   payout: number;
+  tier: 'jackpot' | 'small';
 }
 
 export const PAYTABLE: Record<SlotSymbol, Record<number, number>> = {
-  SEVEN: { 3: 50, 4: 200, 5: 1000 },
-  DIAMOND: { 3: 30, 4: 100, 5: 500 },
-  BELL: { 3: 20, 4: 60, 5: 250 },
-  BAR: { 3: 15, 4: 40, 5: 150 },
-  MELON: { 3: 10, 4: 25, 5: 100 },
-  GRAPE: { 3: 8, 4: 20, 5: 80 },
-  ORANGE: { 3: 5, 4: 15, 5: 60 },
-  CHERRY: { 2: 2, 3: 5, 4: 10, 5: 40 },
-  WILD: { 3: 50, 4: 250, 5: 1500 },
+  '777': { 3: 100 },
+  WATERMELON: { 3: 10 },
+  GRAPE: { 3: 8 },
+  ORANGE: { 3: 6 },
+  LEMON: { 3: 5 },
+  CHERRY: { 3: 3 },
 };
 
-export const PAYLINES: number[][] = [
-  [1, 1, 1, 1, 1], // 1: 中间水平
-  [0, 0, 0, 0, 0], // 2: 顶部水平
-  [2, 2, 2, 2, 2], // 3: 底部水平
-  [0, 1, 2, 1, 0], // 4: V形
-  [2, 1, 0, 1, 2], // 5: 倒V形
-  [0, 0, 1, 0, 0], // 6: 顶折线
-  [2, 2, 1, 2, 2], // 7: 底折线
-  [0, 1, 1, 1, 2], // 8: 下阶梯
-  [2, 1, 1, 1, 0], // 9: 上阶梯
-];
+/** 经典三列单中奖线：中间水平一排 */
+export const PAYLINES: number[][] = [[1, 1, 1]];
 
 const WEIGHTED_REEL: SlotSymbol[] = [
   'CHERRY', 'CHERRY', 'CHERRY', 'CHERRY', 'CHERRY',
-  'ORANGE', 'ORANGE', 'ORANGE', 'ORANGE',
-  'GRAPE', 'GRAPE', 'GRAPE', 'GRAPE',
-  'MELON', 'MELON', 'MELON',
-  'BAR', 'BAR', 'BAR',
-  'BELL', 'BELL',
-  'DIAMOND', 'DIAMOND',
-  'SEVEN', 'SEVEN',
-  'WILD',
+  'LEMON', 'LEMON', 'LEMON', 'LEMON',
+  'ORANGE', 'ORANGE', 'ORANGE',
+  'GRAPE', 'GRAPE', 'GRAPE',
+  'WATERMELON', 'WATERMELON',
+  '777',
 ];
 
 interface SpinResult {
   playerId: string;
-  grid: SlotSymbol[][]; // 5 reels x 3 rows
+  grid: SlotSymbol[][]; // 3 reels x 3 rows
   totalBet: number;
   totalWin: number;
   wins: PaylineWin[];
@@ -78,7 +61,7 @@ function randomSymbol(): SlotSymbol {
 
 function generateRandomGrid(): SlotSymbol[][] {
   const grid: SlotSymbol[][] = [];
-  for (let r = 0; r < 5; r++) {
+  for (let r = 0; r < 3; r++) {
     grid.push([randomSymbol(), randomSymbol(), randomSymbol()]);
   }
   return grid;
@@ -87,12 +70,12 @@ function generateRandomGrid(): SlotSymbol[][] {
 export class SlotsPlugin extends BaseGamePlugin {
   override readonly meta: GameMeta = {
     gameId: 'slots',
-    name: '疯狂老虎机',
-    description: '拉斯维加斯经典 777 豪华水果机，25线连环爆奖，百万金币奖池',
+    name: '经典老虎机',
+    description: '经典三列水果 777 老虎机：777 三连超级大奖 ×100，相同水果三连即赢小奖',
     icon: '🎰',
     minPlayers: 1,
     maxPlayers: 5,
-    version: '1.0.0',
+    version: '2.0.0',
     clientBundle: '',
     tags: ['老虎机', '娱乐', '常驻', '单人/多人', '下注'],
     category: 'slots',
@@ -124,67 +107,39 @@ export class SlotsPlugin extends BaseGamePlugin {
   override async onIntent(ctx: RoomContext, playerId: string, intent: GameIntent): Promise<void> {
     if (intent.cmd !== 'spin') throw new Error(`不支持的操作: ${intent.cmd}`);
 
-    const betPerLine = Math.max(1, Math.floor(Number(intent.payload?.betPerLine ?? 10)));
-    const linesCount = Math.min(PAYLINES.length, Math.max(1, Math.floor(Number(intent.payload?.lines ?? PAYLINES.length))));
-    const totalBet = betPerLine * linesCount;
+    const totalBet = Math.max(10, Math.floor(Number(intent.payload?.bet ?? intent.payload?.betPerLine ?? 100)));
 
     const isBot = ctx.getPlayer(playerId)?.isBot === true;
     if (!isBot) {
       await ctx.charge(playerId, totalBet);
     }
 
-    // 随机摇奖 5 列 x 3 行
+    // 随机摇奖 3 列 x 3 行，判定中间一排三个相同图案
     const grid = generateRandomGrid();
-    const activeLines = PAYLINES.slice(0, linesCount);
+    const c0 = grid[0]![1]!;
+    const c1 = grid[1]![1]!;
+    const c2 = grid[2]![1]!;
+
     const wins: PaylineWin[] = [];
-    let lineWinTotal = 0;
+    let totalWin = 0;
+    let jackpotHit = false;
 
-    for (let i = 0; i < activeLines.length; i++) {
-      const line = activeLines[i]!;
-      // line has 5 row indices for the 5 reels: [r0, r1, r2, r3, r4]
-      const symbolsOnLine: SlotSymbol[] = [
-        grid[0]![line[0]!]!,
-        grid[1]![line[1]!]!,
-        grid[2]![line[2]!]!,
-        grid[3]![line[3]!]!,
-        grid[4]![line[4]!]!,
-      ];
-
-      // 判定从左到右匹配 (考虑 WILD 百搭)
-      let matchSymbol: SlotSymbol = symbolsOnLine[0]!;
-      let matchCount = 0;
-
-      // 如果首张是 WILD，寻找第一个非 WILD 符号
-      for (const s of symbolsOnLine) {
-        if (s !== 'WILD') {
-          matchSymbol = s;
-          break;
-        }
-      }
-
-      for (let c = 0; c < 5; c++) {
-        const s = symbolsOnLine[c]!;
-        if (s === matchSymbol || s === 'WILD') {
-          matchCount++;
-        } else {
-          break;
-        }
-      }
-
-      if (matchCount >= 3 || (matchSymbol === 'CHERRY' && matchCount >= 2)) {
-        const mult = PAYTABLE[matchSymbol]?.[matchCount] ?? 0;
-        if (mult > 0) {
-          const payout = betPerLine * mult;
-          lineWinTotal += payout;
-          wins.push({ lineIndex: i, symbol: matchSymbol, count: matchCount, payout });
-        }
+    if (c0 === c1 && c1 === c2) {
+      const mult = PAYTABLE[c0]?.[3] ?? 0;
+      if (mult > 0) {
+        totalWin = totalBet * mult;
+        jackpotHit = c0 === '777';
+        wins.push({
+          lineIndex: 0,
+          symbol: c0,
+          count: 3,
+          payout: totalWin,
+          tier: jackpotHit ? 'jackpot' : 'small',
+        });
       }
     }
 
-    const totalWin = lineWinTotal;
     const netDelta = totalWin - totalBet;
-
-    // 累积奖池贡献
     this.state.jackpot += Math.floor(totalBet * 0.05);
 
     const spinResult: SpinResult = {
@@ -193,7 +148,7 @@ export class SlotsPlugin extends BaseGamePlugin {
       totalBet,
       totalWin,
       wins,
-      jackpotHit: totalWin > totalBet * 50,
+      jackpotHit,
     };
 
     this.state.grid = grid;
@@ -208,7 +163,7 @@ export class SlotsPlugin extends BaseGamePlugin {
           playerId,
           currency: 'coin' as const,
           delta: netDelta,
-          reason: 'slots.spin',
+          reason: jackpotHit ? 'slots.jackpot' : 'slots.spin',
         },
       ];
       ctx.settle({

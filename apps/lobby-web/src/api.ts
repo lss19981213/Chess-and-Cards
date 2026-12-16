@@ -398,10 +398,10 @@ export const api = {
       rewardedLevel: number;
     }>('/api/level/claim', { method: 'POST', body: '{}' }),
 
-  spinSlots: (betPerLine: number, lines: number) =>
+  spinSlots: (bet: number) =>
     request<SlotsSpinResponse>('/api/slots/spin', {
       method: 'POST',
-      body: JSON.stringify({ betPerLine, lines }),
+      body: JSON.stringify({ bet, betPerLine: bet, lines: 1 }),
     }),
 
   leaderboardRewards: () =>
@@ -670,6 +670,9 @@ export interface SlotsSpinResponse {
   netDelta: number;
   winningLines: number[];
   isJackpot: boolean;
+  winTier?: 'jackpot' | 'small' | null;
+  winSymbol?: string | null;
+  winMultiplier?: number;
   balance: number;
   level: number;
   xp: string;

@@ -8145,8 +8145,8 @@ button.secondary:hover:not(:disabled) {
 
 .slots-reels-container {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   background: #090304;
   padding: 12px;
   border-radius: 14px;
@@ -9474,8 +9474,8 @@ button.secondary:hover:not(:disabled) {
 }
 
 .luxury-slots-cabinet {
-  width: 980px;
-  max-width: 96vw;
+  width: 780px;
+  max-width: 95vw;
   background: linear-gradient(180deg, #1d0e33 0%, #10071f 55%, #07030e 100%);
   border: 3px solid #f5c542;
   border-radius: 26px;
@@ -9587,7 +9587,7 @@ button.secondary:hover:not(:disabled) {
 }
 
 .jackpot-counter-digits {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 900;
   background: linear-gradient(180deg, #fffbeb 0%, #ffd700 55%, #f59e0b 100%);
   -webkit-background-clip: text;
@@ -9595,8 +9595,8 @@ button.secondary:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Courier New', Courier, monospace;
-  filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.75));
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.72));
 }
 
 .gold-coin-symbol {
@@ -9701,15 +9701,73 @@ button.secondary:hover:not(:disabled) {
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), 0 0 28px rgba(147, 51, 234, 0.45);
 }
 
+.slots-classic-legend {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.slots-classic-legend .legend-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.slots-classic-legend .legend-pill.is-jackpot {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(220, 38, 38, 0.28));
+  border-color: rgba(253, 224, 71, 0.75);
+  color: #fde68a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
 .slots-reels-frame {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
   background: linear-gradient(180deg, #07020d 0%, #140824 50%, #07020d 100%);
   border-radius: 15px;
-  padding: 14px;
+  padding: 14px 20px;
   box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.92);
+}
+
+.slots-center-payline-band {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 98px;
+  transform: translateY(-50%);
+  border-radius: 14px;
+  border: 2px solid rgba(255, 215, 0, 0.55);
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.02) 50%, rgba(255, 215, 0, 0.08));
+  box-shadow: inset 0 0 16px rgba(255, 215, 0, 0.14), 0 0 18px rgba(255, 215, 0, 0.18);
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.slots-center-payline-band.is-winning {
+  border-color: #fde047;
+  box-shadow: inset 0 0 24px rgba(255, 215, 0, 0.32), 0 0 28px rgba(250, 204, 21, 0.72);
+}
+
+.slots-center-payline-band .payline-arrow {
+  font-size: 12px;
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.95);
 }
 
 .slots-drum-gloss {
@@ -9772,14 +9830,24 @@ button.secondary:hover:not(:disabled) {
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
-.slots-symbol-cell.tier-mythic {
-  background: linear-gradient(155deg, #3c1039 0%, #1d0724 100%);
-  border-color: rgba(255, 215, 0, 0.38);
+.slots-symbol-cell.is-edge-row {
+  opacity: 0.42;
+  transform: scale(0.92);
 }
 
-.slots-symbol-cell.tier-epic {
+.slots-symbol-cell.is-center-row {
+  border-color: rgba(255, 215, 0, 0.35);
+  background: linear-gradient(155deg, #2b1348 0%, #150726 100%);
+}
+
+.slots-symbol-cell.tier-jackpot {
+  background: linear-gradient(155deg, #42122d 0%, #1f0724 100%);
+  border-color: rgba(255, 215, 0, 0.55);
+}
+
+.slots-symbol-cell.tier-fruit.is-center-row {
   background: linear-gradient(155deg, #2d1646 0%, #150924 100%);
-  border-color: rgba(250, 204, 21, 0.24);
+  border-color: rgba(250, 204, 21, 0.3);
 }
 
 .symbol-halo {
@@ -9793,7 +9861,7 @@ button.secondary:hover:not(:disabled) {
   pointer-events: none;
 }
 
-.slots-symbol-cell.tier-mythic .symbol-halo,
+.slots-symbol-cell.tier-jackpot.is-center-row .symbol-halo,
 .slots-symbol-cell.is-win-pulse .symbol-halo {
   opacity: 1;
 }
@@ -10200,8 +10268,8 @@ button.secondary:hover:not(:disabled) {
 
 .btn-slots-spin {
   position: relative;
-  overflow: hidden;
-  padding: 11px 38px;
+  overflow: clip;
+  padding: 11px 32px;
   border-radius: 18px;
   background: linear-gradient(135deg, #fff3a1 0%, #ffd700 30%, #f59e0b 75%, #b45309 100%);
   border: 2px solid #fffbeb;
@@ -14143,20 +14211,20 @@ button.secondary:hover:not(:disabled) {
   font-weight: 800;
 }
 
-/* 中央动作横幅（发牌 / 翻牌 / 加注 / ALL-IN） */
+/* 顶部浮窗动作横幅（发牌 / 翻牌 / 加注 / ALL-IN / 炸弹，避开牌桌中央文字与看牌按钮） */
 .texas-fx-banner {
   position: absolute;
-  top: 50%;
+  top: 15%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 26px;
+  padding: 9px 24px;
   border-radius: 14px;
-  background: rgba(6, 20, 15, 0.92);
+  background: rgba(6, 20, 15, 0.94);
   border: 2px solid rgba(250, 204, 21, 0.65);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
   pointer-events: none;
@@ -14191,11 +14259,11 @@ button.secondary:hover:not(:disabled) {
 @keyframes texasBannerPop {
   from {
     opacity: 0;
-    transform: translate(-50%, -44%) scale(0.84);
+    transform: translate(-50%, -8px) scale(0.86);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, 0) scale(1);
   }
 }
 

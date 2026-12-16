@@ -615,7 +615,7 @@ html[data-skin='portrait'] .spectator-hud-bar {
   box-sizing: border-box !important;
 }
 
-html[data-skin='portrait'] .spectator-hud-bar__text span {
+html[data-skin='portrait'] .spectator-hud-bar__text {
   display: none !important;
 }
 
@@ -762,8 +762,13 @@ html[data-skin='portrait'] .room-topbar {
 
 html[data-skin='portrait'] .room-topbar__left {
   flex: 1 1 auto !important;
+  max-width: none !important;
   min-width: 0 !important;
   gap: 5px !important;
+}
+
+html[data-skin='portrait'] .room-topbar__center:has(.turn-countdown-pill) .round-badge {
+  display: none !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left .luxury-back-btn {
@@ -776,13 +781,13 @@ html[data-skin='portrait'] .room-topbar__left .luxury-back-btn {
 }
 
 html[data-skin='portrait'] .room-topbar__left .room-info-pill {
-  padding: 3px 8px !important;
+  padding: 3px 6px !important;
   min-width: 0 !important;
-  max-width: 96px !important;
+  max-width: none !important;
 }
 
 html[data-skin='portrait'] .room-topbar__left .room-info-pill strong {
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;

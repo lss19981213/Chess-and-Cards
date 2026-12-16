@@ -546,9 +546,9 @@ namespace CcGmClient
 
         private async void BtnSaveSlotsConfig_Click(object sender, RoutedEventArgs e)
         {
-            if (!double.TryParse(TxtSlotsHitRate.Text.Trim(), out var hitRate) || hitRate < 0 || hitRate > 95)
+            if (!double.TryParse(TxtSlotsHitRate.Text.Trim(), out var hitRate) || hitRate < 0 || hitRate > 60)
             {
-                MessageBox.Show("中奖概率需在 0 ~ 95 (%) 之间", "参数提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("水果小奖概率需在 0 ~ 60 (%) 之间", "参数提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (!double.TryParse(TxtSlotsPayoutMult.Text.Trim(), out var mult) || mult < 0.2 || mult > 3.0)
@@ -556,9 +556,9 @@ namespace CcGmClient
                 MessageBox.Show("派彩倍率系数需在 0.2 ~ 3.0 之间", "参数提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            if (!double.TryParse(TxtSlotsJackpotRate.Text.Trim(), out var jpRate) || jpRate < 0 || jpRate > 20)
+            if (!double.TryParse(TxtSlotsJackpotRate.Text.Trim(), out var jpRate) || jpRate < 0 || jpRate > 10)
             {
-                MessageBox.Show("超级大奖概率需在 0 ~ 20 (%) 之间", "参数提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("777 超级大奖概率需在 0 ~ 10 (%) 之间", "参数提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -567,6 +567,7 @@ namespace CcGmClient
                 BtnSaveSlotsConfig.IsEnabled = false;
                 var saved = await _api.UpdateSlotsConfigAsync(new SlotsConfigModel
                 {
+                    EngineVersion = 2,
                     HitRatePercent = hitRate,
                     PayoutMultiplier = mult,
                     JackpotRatePercent = jpRate
@@ -574,9 +575,9 @@ namespace CcGmClient
                 TxtSlotsHitRate.Text = saved.HitRatePercent.ToString("0.#");
                 TxtSlotsPayoutMult.Text = saved.PayoutMultiplier.ToString("0.##");
                 TxtSlotsJackpotRate.Text = saved.JackpotRatePercent.ToString("0.##");
-                SetStatus($"老虎机概率已保存生效：中奖率 {saved.HitRatePercent}% · 倍率 {saved.PayoutMultiplier}x · 大奖率 {saved.JackpotRatePercent}%");
+                SetStatus($"经典三列老虎机概率已保存生效：水果小奖 {saved.HitRatePercent}% · 倍率 {saved.PayoutMultiplier}x · 777大奖 {saved.JackpotRatePercent}%");
                 MessageBox.Show(
-                    $"老虎机中奖概率已更新并即时生效！\n\n• 中奖概率：{saved.HitRatePercent}%\n• 派彩倍率：{saved.PayoutMultiplier}x\n• 超级大奖概率：{saved.JackpotRatePercent}%",
+                    $"经典三列老虎机概率已更新并即时生效！\n\n• 水果小奖概率：{saved.HitRatePercent}%\n• 派彩倍率系数：{saved.PayoutMultiplier}x\n• 777 超级大奖率：{saved.JackpotRatePercent}%",
                     "保存成功",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);

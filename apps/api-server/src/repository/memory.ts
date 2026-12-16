@@ -120,6 +120,7 @@ export class MemoryRepository implements Repository {
     netDelta: number;
     isJackpot: boolean;
     winningLines: number;
+    reels?: string[][];
     createdAt: number;
   }> = [];
   /** 动态运营配置（游戏分类、老虎机概率等） */
@@ -1113,6 +1114,7 @@ export class MemoryRepository implements Repository {
       netDelta,
       isJackpot: input.isJackpot,
       winningLines: input.winningLines.length,
+      reels: input.reels,
       createdAt: now,
     });
     if (this.slotsSpins.length > 20000) this.slotsSpins.length = 20000;
@@ -1258,6 +1260,7 @@ export class MemoryRepository implements Repository {
       netDelta: r.netDelta,
       isJackpot: r.isJackpot,
       winningLines: r.winningLines,
+      reels: r.reels,
       createdAt: r.createdAt,
     }));
 

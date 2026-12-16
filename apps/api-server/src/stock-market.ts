@@ -269,7 +269,7 @@ export async function getStockTrends(symbol: string): Promise<StockTrendPoint[]>
   if (secid) {
     try {
       const url = `https://push2his.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55,f56,f57,f58`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(1400) });
       if (res.ok) {
         const json = (await res.json()) as { data?: { trends?: string[] } };
         const trends = json?.data?.trends;

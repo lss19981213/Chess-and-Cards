@@ -8111,13 +8111,13 @@ html, body, #root {
   position: absolute !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  width: 42px !important;
-  height: 64px !important;
-  border-radius: 14px !important;
+  width: 34px !important;
+  height: 56px !important;
+  border-radius: 12px !important;
   background: linear-gradient(135deg, rgba(20, 26, 42, 0.88) 0%, rgba(10, 14, 24, 0.94) 100%) !important;
   border: 1.5px solid rgba(243, 207, 122, 0.45) !important;
   color: #ffd56b !important;
-  font-size: 32px !important;
+  font-size: 28px !important;
   line-height: 1 !important;
   font-weight: 300 !important;
   z-index: 25 !important;
@@ -8143,11 +8143,11 @@ html, body, #root {
 }
 
 .carousel-arrow-btn--left {
-  left: 10px !important;
+  left: 2px !important;
 }
 
 .carousel-arrow-btn--right {
-  right: 14px !important;
+  right: 2px !important;
 }
 
 /* 3. 右边缘柔和渐隐暗角遮罩 (提示玩家右侧还有丰富内容) */
@@ -8307,21 +8307,17 @@ html, body, #root {
 }
 
 .feature-bubble-hint {
-  position: absolute !important;
-  bottom: -18px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  position: static !important;
   white-space: nowrap !important;
-  font-size: 9px !important;
-  font-weight: 900 !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
   color: #ffd56b !important;
-  background: rgba(22, 28, 44, 0.95) !important;
-  border: 1px solid rgba(243, 207, 122, 0.5) !important;
+  background: rgba(243, 207, 122, 0.14) !important;
+  border: 1px solid rgba(243, 207, 122, 0.42) !important;
   border-radius: 999px !important;
   padding: 1px 6px !important;
+  margin-left: 2px !important;
   pointer-events: none !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6) !important;
-  animation: floatHint 2s ease-in-out infinite alternate !important;
 }
 
 @keyframes floatHint {
@@ -8455,6 +8451,7 @@ body,
   width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
+  padding: 0 42px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;

@@ -12,7 +12,6 @@ import {
 } from '../game-categories';
 import {
   SLOT_BET_OPTIONS,
-  SLOT_PAYLINES,
   rollSlots,
   sanitizeSlotsConfig,
   type SlotsConfig,
@@ -420,18 +419,14 @@ export function registerLobbyRoutes(app: FastifyInstance, repo: Repository): voi
     }
     const claims = authHeader(req);
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const betPerLine = Math.floor(Number(body.betPerLine ?? 0));
-    const lines = Math.floor(Number(body.lines ?? 25));
+    const betPerLine = Math.floor(Number(body.bet ?? body.betPerLine ?? 0));
 
     if (!SLOT_BET_OPTIONS.includes(betPerLine as (typeof SLOT_BET_OPTIONS)[number])) {
-      throw httpError('单线押注金额不合法', 400);
-    }
-    if (!Number.isInteger(lines) || lines < 1 || lines > SLOT_PAYLINES.length) {
-      throw httpError(`赔付线数需在 1-${SLOT_PAYLINES.length} 之间`, 400);
+      throw httpError('押注金额不合法', 400);
     }
 
     const savedSlotsCfg = await repo.getSetting<Partial<SlotsConfig>>('slots_config');
-    const rolled = rollSlots(betPerLine, lines, sanitizeSlotsConfig(savedSlotsCfg));
+    const rolled = rollSlots(betPerLine, 1, sanitizeSlotsConfig(savedSlotsCfg));
     const spinId = randomUUID();
     try {
       const outcome = await repo.playSlotsSpin({
@@ -456,6 +451,9 @@ export function registerLobbyRoutes(app: FastifyInstance, repo: Repository): voi
         netDelta: outcome.netDelta,
         winningLines: rolled.winningLines,
         isJackpot: rolled.isJackpot,
+        winTier: rolled.winTier,
+        winSymbol: rolled.winSymbol,
+        winMultiplier: rolled.winMultiplier,
         balance: outcome.balance,
         level: outcome.level,
         xp: outcome.xp,

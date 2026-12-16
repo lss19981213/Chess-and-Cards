@@ -265,8 +265,9 @@ export function CardTable({
   }
 
   const phase = data.phase ?? 'playing';
-  const isMyTurn = data.turn === myId && status === 'playing' && phase !== 'settled';
-  const canPass = phase === 'playing' && Boolean(data.lastCombo) && data.lastPlayerId !== myId;
+  const isSpectator = !data.handCounts.some((player) => player.playerId === myId);
+  const isMyTurn = !isSpectator && data.turn === myId && status === 'playing' && phase !== 'settled';
+  const canPass = !isSpectator && phase === 'playing' && Boolean(data.lastCombo) && data.lastPlayerId !== myId;
   const others = data.handCounts.filter((player) => player.playerId !== myId);
   const lastPlayer = data.handCounts.find((player) => player.playerId === data.lastPlayerId);
 
@@ -533,7 +534,9 @@ export function CardTable({
                   </button>
                 );
               })}
-              {hand.length === 0 && <span className="hand-finished-tag">🎉 手牌已全部出完！</span>}
+              {!isSpectator && round > 0 && phase === 'playing' && hand.length === 0 && (
+                <span className="hand-finished-tag">🎉 手牌已全部出完！</span>
+              )}
             </div>
 
             {/* 斗地主叫分抢地主控制台 */}

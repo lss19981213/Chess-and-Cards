@@ -917,25 +917,25 @@
                                 </Grid.RowDefinitions>
                                 <Grid Grid.Row="0" Margin="0,0,0,8">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="🎛️ 老虎机中奖概率实时调控" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushGold}" VerticalAlignment="Center"/>
-                                        <TextBlock Text="（修改后立刻对下一局所有玩家生效，无需重启服务）" FontSize="11" Foreground="{StaticResource BrushTextDim}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        <TextBlock Text="🎛️ 经典三列老虎机实时调控" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushGold}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="（777 三连 = 超级大奖 ×100 · 三同水果 = 小奖 ×3~×10，修改即时生效）" FontSize="11" Foreground="{StaticResource BrushTextDim}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button Style="{StaticResource BtnSecondary}" Content="💎 吸金偏紧 (32%)" Click="BtnSlotsPreset_Click" Tag="32,0.8,0.3" Height="24" Padding="8,0" Margin="0,0,6,0" FontSize="11"/>
-                                        <Button Style="{StaticResource BtnSecondary}" Content="⚖️ 标准平衡 (50%)" Click="BtnSlotsPreset_Click" Tag="50,1.0,0.8" Height="24" Padding="8,0" Margin="0,0,6,0" FontSize="11"/>
-                                        <Button Style="{StaticResource BtnSecondary}" Content="🔥 狂欢放水 (72%)" Click="BtnSlotsPreset_Click" Tag="72,1.3,2.5" Height="24" Padding="8,0" FontSize="11"/>
+                                        <Button Style="{StaticResource BtnSecondary}" Content="💎 吸金偏紧 (12%)" Click="BtnSlotsPreset_Click" Tag="12,0.9,0.1" Height="24" Padding="8,0" Margin="0,0,6,0" FontSize="11"/>
+                                        <Button Style="{StaticResource BtnSecondary}" Content="⚖️ 标准平衡 (18%)" Click="BtnSlotsPreset_Click" Tag="18,1.0,0.25" Height="24" Padding="8,0" Margin="0,0,6,0" FontSize="11"/>
+                                        <Button Style="{StaticResource BtnSecondary}" Content="🔥 狂欢放水 (26%)" Click="BtnSlotsPreset_Click" Tag="26,1.2,0.6" Height="24" Padding="8,0" FontSize="11"/>
                                     </StackPanel>
                                 </Grid>
 
                                 <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="中奖概率 (%):" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBox x:Name="TxtSlotsHitRate" Text="50" Width="68" Height="28" VerticalContentAlignment="Center" Margin="0,0,16,0" ToolTip="0 ~ 95，控制摇奖命中中奖线的概率"/>
+                                    <TextBlock Text="水果小奖概率 (%):" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtSlotsHitRate" Text="18" Width="64" Height="28" VerticalContentAlignment="Center" Margin="0,0,14,0" ToolTip="0 ~ 60，控制三相同水果小奖概率（默认 18%）"/>
 
                                     <TextBlock Text="派彩倍率系数 (x):" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBox x:Name="TxtSlotsPayoutMult" Text="1.0" Width="68" Height="28" VerticalContentAlignment="Center" Margin="0,0,16,0" ToolTip="0.2 ~ 3.0，缩放中奖派彩金额"/>
+                                    <TextBox x:Name="TxtSlotsPayoutMult" Text="1.0" Width="64" Height="28" VerticalContentAlignment="Center" Margin="0,0,14,0" ToolTip="0.2 ~ 3.0，缩放中奖派彩金额（默认 1.0x）"/>
 
-                                    <TextBlock Text="超级大奖概率 (%):" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBox x:Name="TxtSlotsJackpotRate" Text="0.8" Width="68" Height="28" VerticalContentAlignment="Center" Margin="0,0,18,0" ToolTip="0 ~ 20，控制 SUPER JACKPOT 触发概率"/>
+                                    <TextBlock Text="777 超级大奖率 (%):" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtSlotsJackpotRate" Text="0.25" Width="64" Height="28" VerticalContentAlignment="Center" Margin="0,0,16,0" ToolTip="0 ~ 10，控制 777 三连超级大奖触发概率（默认 0.25%）"/>
 
                                     <Button x:Name="BtnSaveSlotsConfig" Style="{StaticResource BtnGold}" Content="💾 保存概率设置（即时生效）" Click="BtnSaveSlotsConfig_Click" Height="28" Padding="14,0"/>
                                 </StackPanel>
@@ -999,8 +999,9 @@
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="时间" Binding="{Binding DisplayDate}" Width="110"/>
                                             <DataGridTextColumn Header="玩家" Binding="{Binding Nickname}" Width="95"/>
-                                            <DataGridTextColumn Header="押注规格" Binding="{Binding SpecDisplay}" Width="96"/>
-                                            <DataGridTextColumn Header="总投注" Binding="{Binding FormattedBet}" Width="82"/>
+                                            <DataGridTextColumn Header="押注规格" Binding="{Binding SpecDisplay}" Width="82"/>
+                                            <DataGridTextColumn Header="中线滚轮" Binding="{Binding ReelsDisplay}" Width="78"/>
+                                            <DataGridTextColumn Header="总投注" Binding="{Binding FormattedBet}" Width="74"/>
                                             <DataGridTextColumn Header="中奖派彩" Binding="{Binding FormattedWin}" Width="85">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">

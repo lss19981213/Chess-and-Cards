@@ -1,16 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { audio } from '../audio';
 import { DEALER_MAIN } from '../assets';
 
 type SlotSymbol =
-  | 'WILD'
-  | 'SEVEN'
-  | 'DIAMOND'
-  | 'BELL'
-  | 'BAR'
-  | 'MELON'
+  | '777'
+  | 'WATERMELON'
   | 'GRAPE'
   | 'ORANGE'
+  | 'LEMON'
   | 'CHERRY';
 
 interface PaylineWin {
@@ -18,6 +15,7 @@ interface PaylineWin {
   symbol: SlotSymbol;
   count: number;
   payout: number;
+  tier?: 'jackpot' | 'small';
 }
 
 interface SpinResult {
@@ -46,42 +44,37 @@ interface Props {
 }
 
 const SYMBOL_DISPLAY: Record<SlotSymbol, { icon: string; label: string; color: string }> = {
-  WILD: { icon: '👑', label: '百搭皇冠', color: '#f59e0b' },
-  SEVEN: { icon: '7️⃣', label: '幸运红七', color: '#ef4444' },
-  DIAMOND: { icon: '💎', label: '璀璨钻石', color: '#06b6d4' },
-  BELL: { icon: '🔔', label: '黄金铃铛', color: '#eab308' },
-  BAR: { icon: '🍫', label: '金条BAR', color: '#854d0e' },
-  MELON: { icon: '🍉', label: '西瓜', color: '#10b981' },
-  GRAPE: { icon: '🍇', label: '葡萄', color: '#8b5cf6' },
+  '777': { icon: '7️⃣', label: '777大奖', color: '#ffd700' },
+  WATERMELON: { icon: '🍉', label: '西瓜', color: '#10b981' },
+  GRAPE: { icon: '🍇', label: '葡萄', color: '#a855f7' },
   ORANGE: { icon: '🍊', label: '橙子', color: '#f97316' },
+  LEMON: { icon: '🍋', label: '柠檬', color: '#eab308' },
   CHERRY: { icon: '🍒', label: '樱桃', color: '#ec4899' },
 };
 
-const BET_PRESETS = [10, 50, 100, 500, 1000, 5000, 10000];
+const BET_PRESETS = [10, 50, 100, 500, 1000, 5000];
 
 export function Slots({ snapshot, myId: _myId, status: _status, balance, onSpin }: Props) {
   const data = snapshot as unknown as SlotsSnapshot | undefined;
-  const [betPerLine, setBetPerLine] = useState(10);
-  const [lines, setLines] = useState(9);
+  const [bet, setBet] = useState(100);
   const [spinning, setSpinning] = useState(false);
 
-  const totalBet = betPerLine * lines;
-  const canSpin = balance >= totalBet && !spinning;
+  const canSpin = balance >= bet && !spinning;
 
-  const currentGrid: SlotSymbol[][] = data?.grid ?? [
-    ['SEVEN', 'BAR', 'CHERRY'],
-    ['DIAMOND', 'SEVEN', 'ORANGE'],
-    ['WILD', 'BELL', 'GRAPE'],
-    ['MELON', 'SEVEN', 'BELL'],
-    ['CHERRY', 'DIAMOND', 'SEVEN'],
-  ];
+  const currentGrid: SlotSymbol[][] =
+    data?.grid && data.grid.length === 3
+      ? data.grid
+      : [
+          ['CHERRY', '777', 'LEMON'],
+          ['GRAPE', 'WATERMELON', 'ORANGE'],
+          ['LEMON', '777', 'CHERRY'],
+        ];
 
   const handleStartSpin = () => {
     if (!canSpin) return;
     setSpinning(true);
     audio.play('chip_clack');
-
-    onSpin(betPerLine, lines);
+    onSpin(bet, 1);
 
     setTimeout(() => {
       setSpinning(false);
@@ -94,45 +87,43 @@ export function Slots({ snapshot, myId: _myId, status: _status, balance, onSpin 
   return (
     <div className="lobby-game slots-game">
       <div className="lobby-game__main">
-        {/* 顶部大奖池 LED 显示屏 */}
         <div className="slots-jackpot-header">
-          <span className="jackpot-tag">MEGA JACKPOT 累积超级大奖池</span>
+          <span className="jackpot-tag">经典三列水果 777 老虎机</span>
           <div className="jackpot-counter">
-            🪙 {(data?.jackpot ?? 888888).toLocaleString()}
+            7️⃣ 777 超级大奖 · {(bet * 100).toLocaleString()}
           </div>
         </div>
 
-        {/* 美女荷官助手 */}
         <div className="table-dealer-host">
           <div className="dealer-mini-portrait">
             <img src={DEALER_MAIN} alt="荷官艾莉丝" draggable={false} />
           </div>
           <div className="dealer-text-badge">
             <span className="dealer-title">荷官·艾莉丝</span>
-            <span className="dealer-action">{spinning ? '777 极速转动中！' : '拉动拉杆，赢取大奖'}</span>
+            <span className="dealer-action">
+              {spinning ? '三列极速转动中！' : '中间一排 777 赢超级大奖，三同水果赢小奖'}
+            </span>
           </div>
         </div>
 
-        {/* 豪华拉斯维加斯老虎机机台 */}
         <div className="slots-cabinet">
           <div className="slots-marquee">
             <span className="marquee-bulb">●</span>
-            <span className="marquee-bulb">●</span>
-            <span className="marquee-bulb">●</span>
-            <span className="marquee-title">★ 777 LUCKY VEGAS ★</span>
-            <span className="marquee-bulb">●</span>
-            <span className="marquee-bulb">●</span>
+            <span className="marquee-title">★ 777 LUCKY FRUITS ★</span>
             <span className="marquee-bulb">●</span>
           </div>
 
-          {/* 5 轴滚轮显示 */}
-          <div className="slots-reels-container">
+          <div className="slots-reels-container slots-reels-container--3col">
             {currentGrid.map((col, colIdx) => (
               <div key={colIdx} className={`slots-reel ${spinning ? 'is-spinning' : ''}`}>
                 {col.map((sym, rowIdx) => {
                   const info = SYMBOL_DISPLAY[sym] ?? { icon: '❓', label: sym, color: '#fff' };
                   return (
-                    <div key={rowIdx} className="slots-symbol-cell" style={{ borderColor: info.color }}>
+                    <div
+                      key={rowIdx}
+                      className={`slots-symbol-cell ${rowIdx === 1 ? 'is-center-row' : 'is-edge-row'}`}
+                      style={{ borderColor: rowIdx === 1 ? info.color : 'rgba(255,255,255,0.08)' }}
+                    >
                       <span className="symbol-icon">{info.icon}</span>
                       <span className="symbol-label" style={{ color: info.color }}>{info.label}</span>
                     </div>
@@ -142,64 +133,36 @@ export function Slots({ snapshot, myId: _myId, status: _status, balance, onSpin 
             ))}
           </div>
 
-          {/* 中奖提示栏 */}
           <div className="slots-win-bar">
             {data?.lastSpin && data.lastSpin.totalWin > 0 ? (
               <div className="slots-win-alert">
-                🎉 恭喜中奖！赢得 <strong>+{data.lastSpin.totalWin}</strong> 筹码！
-                {data.lastSpin.wins.map((w, i) => (
-                  <span key={i} className="line-win-pill">
-                    第{w.lineIndex + 1}线: {SYMBOL_DISPLAY[w.symbol]?.label}x{w.count} (+{w.payout})
-                  </span>
-                ))}
+                {data.lastSpin.jackpotHit ? '🎆 777 超级大奖！' : '🍀 水果小奖！'} 赢得{' '}
+                <strong>+{data.lastSpin.totalWin.toLocaleString()}</strong> 筹码！
               </div>
             ) : (
               <span className="slots-prompt-text">
-                选择线数与单线注额，点击「SPIN 旋转」即可畅赢！
+                777 三连超级大奖 ×100 · 相同水果三连小奖 ×3~×10
               </span>
             )}
           </div>
         </div>
 
-        {/* 控制区：下注、线数、旋转、自动 */}
         <div className="slots-controls">
           <div className="slots-chips-selector">
-            <span className="controls-label">单线注额:</span>
+            <span className="controls-label">押注:</span>
             {BET_PRESETS.map((val) => (
               <button
                 key={val}
                 type="button"
-                className={`chip-btn ${betPerLine === val ? 'is-active' : ''}`}
+                className={`chip-btn ${bet === val ? 'is-active' : ''}`}
                 onClick={() => {
                   audio.play('click');
-                  setBetPerLine(val);
+                  setBet(val);
                 }}
               >
-                <span>{val}</span>
+                <span>{val >= 1000 ? `${val / 1000}K` : val}</span>
               </button>
             ))}
-          </div>
-
-          <div className="slots-lines-selector">
-            <span className="controls-label">激活线数:</span>
-            {[1, 3, 5, 9].map((l) => (
-              <button
-                key={l}
-                type="button"
-                className={`line-btn ${lines === l ? 'is-active' : ''}`}
-                onClick={() => {
-                  audio.play('click');
-                  setLines(l);
-                }}
-              >
-                {l} 线
-              </button>
-            ))}
-          </div>
-
-          <div className="slots-bet-summary">
-            <span>总下注: <strong>{totalBet}</strong> 筹码</span>
-            <span className="unlimited-hint">无上限自由旋转</span>
           </div>
 
           <div className="slots-actions-row">
@@ -209,7 +172,7 @@ export function Slots({ snapshot, myId: _myId, status: _status, balance, onSpin 
               disabled={!canSpin}
               onClick={handleStartSpin}
             >
-              {spinning ? '🎰 摇奖中…' : '🎰 手动摇奖 SPIN'}
+              {spinning ? '🎰 转动中…' : `🎰 SPIN · 押 ${bet}`}
             </button>
           </div>
         </div>

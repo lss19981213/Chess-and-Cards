@@ -271,6 +271,7 @@ export async function getSlotsAnalytics(pool: pg.Pool, limit = 50): Promise<Slot
       net_delta: string;
       is_jackpot: boolean;
       winning_lines: number;
+      reels: unknown;
       created_at: Date;
     }>(
       `select
@@ -284,6 +285,7 @@ export async function getSlotsAnalytics(pool: pg.Pool, limit = 50): Promise<Slot
          s.net_delta::text,
          s.is_jackpot,
          s.winning_lines,
+         s.reels,
          s.created_at
        from slots_spins s
        left join users u on u.id = s.user_id
@@ -305,6 +307,15 @@ export async function getSlotsAnalytics(pool: pg.Pool, limit = 50): Promise<Slot
     jackpots: Number(r.jackpots),
   }));
 
+  const parseReels = (raw: unknown): string[][] | undefined => {
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return Array.isArray(parsed) ? (parsed as string[][]) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   const recentSpins: SlotsSpinLog[] = recentRes.rows.map((r) => ({
     id: r.id,
     userId: r.user_id,
@@ -316,6 +327,7 @@ export async function getSlotsAnalytics(pool: pg.Pool, limit = 50): Promise<Slot
     netDelta: Number(r.net_delta),
     isJackpot: Boolean(r.is_jackpot),
     winningLines: Number(r.winning_lines),
+    reels: parseReels(r.reels),
     createdAt: new Date(r.created_at).getTime(),
   }));
 

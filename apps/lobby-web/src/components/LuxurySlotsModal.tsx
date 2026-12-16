@@ -14,57 +14,22 @@ interface SymbolDef {
   id: string;
   name: string;
   icon: string;
-  payout5: number;
-  payout4: number;
   payout3: number;
-  tier: 'mythic' | 'epic' | 'rare' | 'common';
-  isWild?: boolean;
+  tier: 'jackpot' | 'fruit';
 }
 
-/** 与服务端 slots-engine.ts 保持完全一致（无免费旋转/Scatter 机制） */
+/** 经典三列单线老虎机：777 超级大奖 + 五种相同水果三连小奖 */
 const SYMBOLS: SymbolDef[] = [
-  { id: '777', name: '777至尊', icon: '🎰', payout5: 600, payout4: 185, payout3: 56, tier: 'mythic' },
-  { id: 'wild', name: '钻石百搭', icon: '💎', payout5: 420, payout4: 125, payout3: 40, tier: 'mythic', isWild: true },
-  { id: 'star', name: '黄金幸运星', icon: '⭐', payout5: 270, payout4: 80, payout3: 28, tier: 'epic' },
-  { id: 'gold', name: '金条金砖', icon: '🪙', payout5: 200, payout4: 60, payout3: 22, tier: 'epic' },
-  { id: 'bell', name: '自由之钟', icon: '🔔', payout5: 140, payout4: 45, payout3: 18, tier: 'rare' },
-  { id: 'watermelon', name: '好运西瓜', icon: '🍉', payout5: 100, payout4: 32, payout3: 14, tier: 'rare' },
-  { id: 'grape', name: '幸运葡萄', icon: '🍇', payout5: 75, payout4: 25, payout3: 11, tier: 'common' },
-  { id: 'cherry', name: '红火樱桃', icon: '🍒', payout5: 55, payout4: 20, payout3: 9, tier: 'common' },
-  { id: 'horseshoe', name: '幸运马蹄', icon: '🧲', payout5: 40, payout4: 15, payout3: 6, tier: 'common' },
+  { id: '777', name: '777大奖', icon: '7️⃣', payout3: 100, tier: 'jackpot' },
+  { id: 'watermelon', name: '西瓜', icon: '🍉', payout3: 10, tier: 'fruit' },
+  { id: 'grape', name: '葡萄', icon: '🍇', payout3: 8, tier: 'fruit' },
+  { id: 'orange', name: '橙子', icon: '🍊', payout3: 6, tier: 'fruit' },
+  { id: 'lemon', name: '柠檬', icon: '🍋', payout3: 5, tier: 'fruit' },
+  { id: 'cherry', name: '樱桃', icon: '🍒', payout3: 3, tier: 'fruit' },
 ];
 
-const PAYLINES = [
-  [1, 1, 1, 1, 1],
-  [0, 0, 0, 0, 0],
-  [2, 2, 2, 2, 2],
-  [0, 1, 2, 1, 0],
-  [2, 1, 0, 1, 2],
-  [0, 0, 1, 2, 2],
-  [2, 2, 1, 0, 0],
-  [1, 0, 0, 0, 1],
-  [1, 2, 2, 2, 1],
-  [0, 1, 1, 1, 0],
-  [2, 1, 1, 1, 2],
-  [0, 1, 0, 1, 0],
-  [2, 1, 2, 1, 2],
-  [1, 0, 1, 0, 1],
-  [1, 2, 1, 2, 1],
-  [0, 0, 2, 0, 0],
-  [2, 2, 0, 2, 2],
-  [0, 2, 0, 2, 0],
-  [2, 0, 2, 0, 2],
-  [1, 1, 0, 1, 1],
-  [1, 1, 2, 1, 1],
-  [0, 2, 2, 2, 0],
-  [2, 0, 0, 0, 2],
-  [0, 1, 2, 2, 2],
-  [2, 1, 0, 0, 0],
-];
-
-const PAYLINE_COLORS = ['#ffd700', '#38bdf8', '#f43f5e', '#4ade80', '#c084fc', '#fb923c'];
 const BET_OPTIONS = [10, 50, 100, 500, 1000, 5000];
-const PARTICLE_ICONS = ['🪙', '✨', '💎', '🌟', '💰'];
+const PARTICLE_ICONS = ['🪙', '✨', '7️⃣', '🍉', '🍒'];
 
 interface ParticleItem {
   id: number;
@@ -76,27 +41,31 @@ interface ParticleItem {
 }
 
 export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose }: Props) {
+  // 经典 3 列 × 3 行机械滚轮初始展示（中间一排默认为 7️⃣ 🍉 🍒 展示效果）
   const [reels, setReels] = useState<string[][]>([
-    ['777', 'bell', 'cherry'],
-    ['wild', 'gold', 'grape'],
-    ['star', '777', 'bell'],
-    ['gold', 'watermelon', 'cherry'],
-    ['bell', 'horseshoe', '777'],
+    ['cherry', '777', 'lemon'],
+    ['grape', 'watermelon', 'orange'],
+    ['lemon', '777', 'cherry'],
   ]);
 
   const [spinning, setSpinning] = useState(false);
-  const [reelSpinState, setReelSpinState] = useState<boolean[]>([false, false, false, false, false]);
-  const [reelSlamState, setReelSlamState] = useState<boolean[]>([false, false, false, false, false]);
-  const [betPerLine, setBetPerLine] = useState(50);
-  const [activeLines, setActiveLines] = useState(25);
+  const [reelSpinState, setReelSpinState] = useState<boolean[]>([false, false, false]);
+  const [reelSlamState, setReelSlamState] = useState<boolean[]>([false, false, false]);
+  // 默认 100 押注，新玩家初始 1000 欢乐豆即可直接点击 SPIN
+  const [bet, setBet] = useState(100);
   const [lastWin, setLastWin] = useState(0);
   const [displayWin, setDisplayWin] = useState(0);
   const [lastXpGain, setLastXpGain] = useState(0);
+  const [lastOutcome, setLastOutcome] = useState<{
+    tier: 'jackpot' | 'small';
+    symbolName: string;
+    symbolIcon: string;
+    multiplier: number;
+  } | null>(null);
   const [levelUpBanner, setLevelUpBanner] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [winningLines, setWinningLines] = useState<number[]>([]);
-  const [jackpotPool, setJackpotPool] = useState(1888888);
-  const [celebration, setCelebration] = useState<'normal' | 'big' | 'jackpot' | null>(null);
+  const [hasCenterWin, setHasCenterWin] = useState(false);
+  const [celebration, setCelebration] = useState<'small' | 'jackpot' | null>(null);
   const [cabinetShake, setCabinetShake] = useState(false);
   const [showPaytable, setShowPaytable] = useState(false);
   const [coinParticles, setCoinParticles] = useState<ParticleItem[]>([]);
@@ -111,17 +80,9 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
   onBalanceChangeRef.current = onBalanceChange;
   onUserUpdateRef.current = onUserUpdate;
 
-  const totalBet = betPerLine * activeLines;
+  const maxJackpotPrize = bet * 100;
 
-  // 定时微涨 Jackpot 霓虹数字池
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setJackpotPool((prev) => prev + Math.floor(Math.random() * 15) + 3);
-    }, 1800);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  // 组件卸载时清理定时器与动画帧，并确保服务端已结算的数据立刻同步到主界面
+  // 组件卸载时清理定时器与动画帧，并同步未揭示完成的最新服务端钱包余额
   useEffect(() => {
     return () => {
       for (const id of timersRef.current) window.clearTimeout(id);
@@ -173,7 +134,7 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
       return;
     }
     const startAt = performance.now();
-    const duration = Math.min(1200, Math.max(450, target > 10000 ? 1100 : 650));
+    const duration = Math.min(1100, Math.max(420, target > 10000 ? 1050 : 600));
     const step = (now: number) => {
       const progress = Math.min(1, (now - startAt) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
@@ -190,9 +151,9 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
 
   const handleSpin = async () => {
     if (spinning) return;
-    if (user.balance < totalBet) {
+    if (user.balance < bet) {
       audio.play('alert');
-      setErrorMsg('筹码不足，请先降低押注或前往福利中心领取救济金');
+      setErrorMsg('筹码不足，请降低押注或前往福利中心领取救济金');
       return;
     }
 
@@ -202,20 +163,21 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
     setSpinning(true);
     setCelebration(null);
     setCabinetShake(false);
-    setWinningLines([]);
+    setHasCenterWin(false);
     setLastWin(0);
     setDisplayWin(0);
+    setLastOutcome(null);
     setCoinParticles([]);
-    setReelSlamState([false, false, false, false, false]);
-    setReelSpinState([true, true, true, true, true]);
+    setReelSlamState([false, false, false]);
+    setReelSpinState([true, true, true]);
     audio.play('chip_clack');
 
     let res: SlotsSpinResponse;
     try {
-      res = await api.spinSlots(betPerLine, activeLines);
+      res = await api.spinSlots(bet);
     } catch (err) {
       setSpinning(false);
-      setReelSpinState([false, false, false, false, false]);
+      setReelSpinState([false, false, false]);
       audio.play('alert');
       setErrorMsg(err instanceof Error ? err.message : '摇奖结算失败，请重试');
       return;
@@ -231,7 +193,11 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
       audio.play('slot_spin');
     }, 115);
 
-    for (let c = 0; c < 5; c++) {
+    // 若前两列停在同一个 777 上，第 3 列略微延迟揭晓以增强经典老虎机悬念
+    const teaseThird = res.reels[0]?.[1] === '777' && res.reels[1]?.[1] === '777';
+    const stopDelays = [460, 720, teaseThird ? 1240 : 980];
+
+    for (let c = 0; c < 3; c++) {
       const stopTimer = window.setTimeout(() => {
         setReels((prev) => {
           const next = [...prev];
@@ -254,21 +220,21 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
             next[c] = false;
             return next;
           });
-        }, 280);
+        }, 260);
         timersRef.current.push(clearSlam);
         audio.play('slot_stop');
 
-        if (c === 4) {
+        if (c === 2) {
           if (spinAudioTimerRef.current !== null) {
             window.clearInterval(spinAudioTimerRef.current);
             spinAudioTimerRef.current = null;
           }
           const revealTimer = window.setTimeout(() => {
             revealResult(res);
-          }, 220);
+          }, 200);
           timersRef.current.push(revealTimer);
         }
-      }, 520 + c * 220);
+      }, stopDelays[c]);
       timersRef.current.push(stopTimer);
     }
   };
@@ -283,64 +249,64 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
     }
 
     if (res.winAmount > 0) {
+      const centerId = res.winSymbol ?? res.reels[0]?.[1] ?? 'cherry';
+      const def = SYMBOLS.find((s) => s.id === centerId) ?? SYMBOLS[SYMBOLS.length - 1]!;
+      const tier: 'jackpot' | 'small' = res.isJackpot || centerId === '777' ? 'jackpot' : 'small';
+      const mult = res.winMultiplier ?? (res.totalBet > 0 ? Math.round((res.winAmount / res.totalBet) * 100) / 100 : def.payout3);
+
       setLastWin(res.winAmount);
-      setWinningLines(res.winningLines);
+      setHasCenterWin(true);
+      setLastOutcome({
+        tier,
+        symbolName: def.name,
+        symbolIcon: def.icon,
+        multiplier: mult,
+      });
       animateWinCounter(res.winAmount);
 
-      const isBigOrJackpot = res.isJackpot || res.winAmount >= res.totalBet * 5;
-      const particleCount = res.isJackpot ? 64 : isBigOrJackpot ? 44 : 26;
+      const particleCount = tier === 'jackpot' ? 56 : 24;
       const particles: ParticleItem[] = Array.from({ length: particleCount }).map((_, i) => ({
         id: Date.now() + i,
         left: Math.random() * 94 + 3,
-        delay: Math.random() * 0.65,
-        duration: 1.4 + Math.random() * 1.1,
-        size: 20 + Math.floor(Math.random() * 16),
-        icon: PARTICLE_ICONS[i % PARTICLE_ICONS.length]!,
+        delay: Math.random() * 0.55,
+        duration: 1.35 + Math.random() * 1.0,
+        size: 20 + Math.floor(Math.random() * 14),
+        icon: tier === 'jackpot' ? PARTICLE_ICONS[i % PARTICLE_ICONS.length]! : def.icon,
       }));
       setCoinParticles(particles);
 
-      if (res.isJackpot) {
+      if (tier === 'jackpot') {
         setCelebration('jackpot');
         setCabinetShake(true);
         audio.play('slot_jackpot');
-      } else if (res.winAmount >= res.totalBet * 5) {
-        setCelebration('big');
-        setCabinetShake(true);
-        audio.play('jackpot');
-      } else {
-        setCelebration('normal');
-        audio.play('slot_win');
-      }
-
-      if (isBigOrJackpot) {
         const stopShake = window.setTimeout(() => setCabinetShake(false), 750);
         timersRef.current.push(stopShake);
+      } else {
+        setCelebration('small');
+        audio.play('slot_win');
       }
     }
   };
 
-  // 计算 SVG 激光连线坐标（viewBox: 1000 x 360，5 列 x 3 行精准中心点）
-  const visibleWinLines = winningLines.slice(0, 6);
-
   return (
     <div className="modal-mask slots-stage-mask" onClick={onClose} role="presentation">
       <div
-        className={`luxury-slots-cabinet ${spinning ? 'is-cabinet-spinning' : ''} ${celebration ? `has-win is-win-${celebration}` : ''} ${cabinetShake ? 'is-cabinet-shake' : ''}`}
+        className={`luxury-slots-cabinet luxury-slots-cabinet--3reel ${spinning ? 'is-cabinet-spinning' : ''} ${celebration ? `has-win is-win-${celebration}` : ''} ${cabinetShake ? 'is-cabinet-shake' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 顶部鎏金霓虹皇冠跑马灯 */}
+        {/* 顶部鎏金跑马灯标题栏 */}
         <div className="slots-marquee-header">
           <div className="slots-marquee-lights" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, i) => (
+            {Array.from({ length: 5 }).map((_, i) => (
               <span key={i} className="light-bulb" style={{ animationDelay: `${i * 0.14}s` }} />
             ))}
           </div>
 
           <div className="slots-jackpot-board">
-            <span className="jackpot-neon-title">👑 ROYAL VEGAS · MEGA JACKPOT 👑</span>
+            <span className="jackpot-neon-title">🎰 经典三列水果 777 老虎机</span>
             <div className="jackpot-counter-digits">
-              <span className="gold-coin-symbol">🪙</span>
-              <span>{jackpotPool.toLocaleString()}</span>
+              <span className="gold-coin-symbol">7️⃣</span>
+              <span>777 超级大奖 · +{maxJackpotPrize.toLocaleString()}</span>
             </div>
           </div>
 
@@ -352,9 +318,9 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
                 audio.play('click');
                 setShowPaytable((v) => !v);
               }}
-              title="查看 9 大豪华图标中奖赔率表"
+              title="查看 777 与水果赔率"
             >
-              📊 赔率表
+              📊 赔率
             </button>
             <button
               type="button"
@@ -367,27 +333,38 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
           </div>
         </div>
 
-        {/* 顶部彩灯分隔条 */}
+        {/* 彩灯条 */}
         <div className="slots-bulb-strip" aria-hidden="true">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className="strip-led" style={{ animationDelay: `${(i % 6) * 0.15}s` }} />
+          {Array.from({ length: 14 }).map((_, i) => (
+            <span key={i} className="strip-led" style={{ animationDelay: `${(i % 5) * 0.15}s` }} />
           ))}
         </div>
 
-        {/* 异常提示 / 升级横幅 */}
-        {errorMsg && (
-          <div className="slots-banner slots-banner--error">⚠️ {errorMsg}</div>
-        )}
-        {levelUpBanner && (
-          <div className="slots-banner slots-banner--levelup">{levelUpBanner}</div>
-        )}
+        {errorMsg && <div className="slots-banner slots-banner--error">⚠️ {errorMsg}</div>}
+        {levelUpBanner && <div className="slots-banner slots-banner--levelup">{levelUpBanner}</div>}
 
-        {/* 老虎机主滚轮视窗 */}
+        {/* 经典 3 列滚轮视窗 */}
         <div className="slots-reels-stage">
           <div className="slots-stage-ambient" aria-hidden="true" />
 
+          {/* 一眼看懂的简洁规则赔率条 */}
+          <div className="slots-classic-legend" aria-label="中奖倍率速览">
+            <span className="legend-pill is-jackpot">7️⃣×3 = 超级大奖 ×100</span>
+            <span className="legend-pill">🍉×10</span>
+            <span className="legend-pill">🍇×8</span>
+            <span className="legend-pill">🍊×6</span>
+            <span className="legend-pill">🍋×5</span>
+            <span className="legend-pill">🍒×3</span>
+          </div>
+
           <div className="slots-reels-frame-wrap">
-            <div className="slots-reels-frame">
+            <div className="slots-reels-frame slots-reels-frame--3col">
+              {/* 中间单线中奖指示框 */}
+              <div className={`slots-center-payline-band ${hasCenterWin ? 'is-winning' : ''}`} aria-hidden="true">
+                <span className="payline-arrow is-left">▶</span>
+                <span className="payline-arrow is-right">◀</span>
+              </div>
+
               {reels.map((col, colIdx) => {
                 const isColSpinning = reelSpinState[colIdx];
                 const isColSlam = reelSlamState[colIdx];
@@ -398,18 +375,16 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
                   >
                     {col.map((symId, rowIdx) => {
                       const sym = SYMBOLS.find((s) => s.id === symId) || SYMBOLS[0]!;
-                      const isWinCell =
-                        winningLines.length > 0 &&
-                        winningLines.some((l) => PAYLINES[l]?.[colIdx] === rowIdx);
+                      const isCenter = rowIdx === 1;
+                      const isWinCell = hasCenterWin && isCenter;
                       return (
                         <div
                           key={rowIdx}
-                          className={`slots-symbol-cell tier-${sym.tier} ${isWinCell ? 'is-win-pulse' : ''}`}
+                          className={`slots-symbol-cell ${isCenter ? 'is-center-row' : 'is-edge-row'} tier-${sym.tier} ${isWinCell ? 'is-win-pulse' : ''}`}
                         >
                           <div className="symbol-halo" />
                           <span className="symbol-icon">{sym.icon}</span>
                           <span className="symbol-name">{sym.name}</span>
-                          {sym.isWild && <span className="symbol-badge-wild">WILD</span>}
                         </div>
                       );
                     })}
@@ -417,69 +392,48 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
                 );
               })}
 
-              {/* SVG 霓虹激光中奖连线层 */}
-              {visibleWinLines.length > 0 && !spinning && (
+              {/* 命中中间主线时的金色激光线 */}
+              {hasCenterWin && !spinning && (
                 <svg
                   className="slots-paylines-svg"
                   viewBox="0 0 1000 360"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <defs>
-                    <filter id="slotsNeonGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="4.5" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-                  {visibleWinLines.map((lineIdx, idx) => {
-                    const pattern = PAYLINES[lineIdx];
-                    if (!pattern) return null;
-                    const color = PAYLINE_COLORS[idx % PAYLINE_COLORS.length]!;
-                    const points = pattern
-                      .map((row, col) => `${col * 200 + 100},${row * 120 + 60}`)
-                      .join(' ');
-                    return (
-                      <g key={lineIdx} filter="url(#slotsNeonGlow)">
-                        <polyline
-                          points={points}
-                          fill="none"
-                          stroke={color}
-                          strokeWidth="7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="slots-payline-beam"
-                        />
-                        {pattern.map((row, col) => (
-                          <circle
-                            key={col}
-                            cx={col * 200 + 100}
-                            cy={row * 120 + 60}
-                            r="10"
-                            fill="#fff"
-                            stroke={color}
-                            strokeWidth="4"
-                          />
-                        ))}
-                      </g>
-                    );
-                  })}
+                  <line
+                    x1="150"
+                    y1="180"
+                    x2="850"
+                    y2="180"
+                    stroke={lastOutcome?.tier === 'jackpot' ? '#ffd700' : '#4ade80'}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    className="slots-payline-beam"
+                  />
+                  {[166, 500, 834].map((cx) => (
+                    <circle
+                      key={cx}
+                      cx={cx}
+                      cy={180}
+                      r="11"
+                      fill="#fff"
+                      stroke={lastOutcome?.tier === 'jackpot' ? '#ffd700' : '#4ade80'}
+                      strokeWidth="4"
+                    />
+                  ))}
                 </svg>
               )}
             </div>
 
-            {/* 滚轮上下 3D 圆柱暗角玻璃罩 */}
             <div className="slots-drum-gloss" aria-hidden="true" />
           </div>
 
-          {/* 赔率表抽屉浮层 */}
+          {/* 赔率表浮层 */}
           {showPaytable && (
             <div className="slots-paytable-overlay" onClick={() => setShowPaytable(false)}>
               <div className="slots-paytable-card" onClick={(e) => e.stopPropagation()}>
                 <div className="paytable-head">
-                  <h3>👑 豪华老虎机 · 图标赔率表（按单线注额倍乘）</h3>
+                  <h3>🎰 经典三列老虎机 · 中奖说明</h3>
                   <button type="button" onClick={() => setShowPaytable(false)}>✕</button>
                 </div>
                 <div className="paytable-grid">
@@ -487,61 +441,59 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
                     <div key={s.id} className={`paytable-item tier-${s.tier}`}>
                       <span className="paytable-icon">{s.icon}</span>
                       <div className="paytable-info">
-                        <strong>{s.name}</strong>
+                        <strong>{s.name} × 3</strong>
                         <span>
-                          5连 <b>×{s.payout5}</b> · 4连 <b>×{s.payout4}</b> · 3连 <b>×{s.payout3}</b>
+                          {s.tier === 'jackpot' ? '🏆 超级大奖' : '🍀 水果小奖'} · <b>×{s.payout3} 倍</b>
                         </span>
                       </div>
                     </div>
                   ))}
                 </div>
                 <p className="paytable-foot">
-                  💎 钻石百搭 (WILD) 可替代任意图标连线 · 每次投注 1:1 累计账号有效流水与升级经验！
+                  规则极简：3 列中间一排同时出现 <b>7️⃣7️⃣7️⃣</b> 即赢超级大奖（100 倍），出现任意 3 个相同水果即赢小奖（3～10 倍），押注 1:1 计入等级经验！
                 </p>
               </div>
             </div>
           )}
 
-          {/* 多阶绚丽中奖庆典浮层（点击可立即关闭继续摇奖） */}
-          {celebration && (
+          {/* 中奖庆典浮层（区分 777 超级大奖 vs 相同水果小奖） */}
+          {celebration && lastOutcome && (
             <div
               className={`slots-win-overlay is-${celebration}`}
               onClick={() => setCelebration(null)}
               role="button"
               tabIndex={0}
-              title="点击关闭庆典弹窗"
+              title="点击关闭继续游戏"
             >
               <div className="win-sunburst-rays" aria-hidden="true" />
               <div className="win-popup-card">
-                <span className="win-stars">✨ 🌟 👑 🌟 ✨</span>
+                <span className="win-stars">
+                  {celebration === 'jackpot' ? '🏆 7️⃣ 7️⃣ 7️⃣ 🏆' : `${lastOutcome.symbolIcon} ${lastOutcome.symbolIcon} ${lastOutcome.symbolIcon}`}
+                </span>
                 <h2 className="win-title-text">
-                  {celebration === 'jackpot'
-                    ? '🎆 SUPER JACKPOT 🎆'
-                    : celebration === 'big'
-                      ? '🔥 MEGA BIG WIN 🔥'
-                      : '✨ LUCKY WIN ✨'}
+                  {celebration === 'jackpot' ? '🎆 777 超级大奖 🎆' : '🍀 水果小奖 · 三连命中'}
                 </h2>
                 <div className="win-coins-count">
                   +<b>{displayWin.toLocaleString()}</b>
                 </div>
                 <div className="win-meta-pills">
-                  <span>命中 {winningLines.length} 条赔付线</span>
-                  <span>+{lastXpGain.toLocaleString()} 流水经验</span>
+                  <span>{lastOutcome.symbolName} ×{lastOutcome.multiplier}</span>
+                  <span>+{lastXpGain.toLocaleString()} 经验</span>
                 </div>
-                <span className="win-congrats-sub">已实时入账 · 点击任意处继续畅玩</span>
+                <span className="win-congrats-sub">已即时入账 · 点击任意处继续</span>
               </div>
             </div>
           )}
         </div>
 
-        {/* 状态指示栏：中奖线、本轮赢得、等级经验与实时筹码 */}
+        {/* 状态指示栏 */}
         <div className="slots-status-bar">
           <div className="status-metric">
-            <span className="metric-label">激活中奖线</span>
-            <span className="metric-val">{activeLines} 线</span>
+            <span className="metric-label">玩法规则</span>
+            <span className="metric-val">三列中间单线</span>
           </div>
           <div className="status-metric metric--win">
-            <span className="metric-label">本轮赢得</span>
+            <span className="metric-label">本局赢得</span>
             <span className="metric-val">
               {lastWin > 0 ? (
                 <>
@@ -553,7 +505,7 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
             </span>
           </div>
           <div className="status-metric">
-            <span className="metric-label">流水经验</span>
+            <span className="metric-label">等级经验</span>
             <span className="metric-val metric-val--xp">
               Lv.{user.level ?? 1}
               {lastXpGain > 0 ? ` (+${lastXpGain.toLocaleString()} XP)` : ''}
@@ -567,97 +519,61 @@ export function LuxurySlotsModal({ user, onBalanceChange, onUserUpdate, onClose 
           </div>
         </div>
 
-        {/* 控制台底座 */}
+        {/* 极简控制台：单局筹码 + 最高押注 + SPIN */}
         <div className="slots-control-dashboard">
           <div className="ctrl-group">
-            <span className="ctrl-label">单线筹码</span>
+            <span className="ctrl-label">选择本局押注</span>
             <div className="ctrl-btn-group">
-              <button
-                type="button"
-                className="btn-ctrl-step"
-                disabled={spinning}
-                onClick={() => {
-                  const idx = BET_OPTIONS.indexOf(betPerLine);
-                  if (idx > 0) {
-                    audio.play('click');
-                    setBetPerLine(BET_OPTIONS[idx - 1]!);
-                  }
-                }}
-              >
-                -
-              </button>
-              <span className="ctrl-display-val">{betPerLine}</span>
-              <button
-                type="button"
-                className="btn-ctrl-step"
-                disabled={spinning}
-                onClick={() => {
-                  const idx = BET_OPTIONS.indexOf(betPerLine);
-                  if (idx < BET_OPTIONS.length - 1) {
-                    audio.play('click');
-                    setBetPerLine(BET_OPTIONS[idx + 1]!);
-                  }
-                }}
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="ctrl-group">
-            <span className="ctrl-label">中奖线数</span>
-            <div className="ctrl-btn-group">
-              {[1, 9, 15, 25].map((l) => (
+              {BET_OPTIONS.map((v) => (
                 <button
-                  key={l}
+                  key={v}
                   type="button"
-                  className={`btn-ctrl-pill ${activeLines === l ? 'is-active' : ''}`}
+                  className={`btn-ctrl-pill ${bet === v ? 'is-active' : ''}`}
                   disabled={spinning}
                   onClick={() => {
                     audio.play('click');
-                    setActiveLines(l);
+                    setBet(v);
                   }}
                 >
-                  {l}
+                  {v >= 1000 ? `${v / 1000}K` : v}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="ctrl-group ctrl-group--total">
-            <span className="ctrl-label">总押注额</span>
+            <span className="ctrl-label">本局投入</span>
             <div className="total-bet-val">
               <Chip size={16} />
-              <b>{totalBet.toLocaleString()}</b>
+              <b>{bet.toLocaleString()}</b>
             </div>
           </div>
 
           <button
             type="button"
             className="btn-slots-secondary"
-            disabled={spinning}
+            disabled={spinning || user.balance < 10}
             onClick={() => {
               audio.play('click');
-              setBetPerLine(5000);
-              setActiveLines(25);
+              const affordable = [...BET_OPTIONS].reverse().find((v) => v <= user.balance) ?? 10;
+              setBet(affordable);
             }}
           >
-            🔥 最大下注
+            🔥 最大可押
           </button>
 
           <button
             type="button"
             className={`btn-slots-spin ${spinning ? 'is-spinning' : ''}`}
-            disabled={spinning || user.balance < totalBet}
+            disabled={spinning || user.balance < bet}
             onClick={handleSpin}
           >
-            <span className="spin-sheen" aria-hidden="true" />
-            <span className="spin-text">{spinning ? 'ROLLING…' : '🎰 SPIN'}</span>
-            <span className="spin-sub">手动摇奖 · 1:1 计经验</span>
+            <span className="spin-text">{spinning ? '转动中…' : `🎰 SPIN · 押 ${bet}`}</span>
+            <span className="spin-sub">777 超级大奖 {maxJackpotPrize.toLocaleString()}</span>
           </button>
         </div>
 
-        {/* 缤纷金币宝石喷涌粒子特效 */}
+        {/* 金币水果雨特效 */}
         {coinParticles.length > 0 && (
           <div className="slots-coin-rain-fx">
             {coinParticles.map((p) => (
